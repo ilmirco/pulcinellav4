@@ -3,6 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="referrer" content="no-referrer">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self'; font-src 'self' data:; frame-src 'self' https://maps.google.com https://www.google.com; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
     <script src="home-hero-layout.js?v=20261101-mobile-release"></script>
     <title>Pizzeria Pulcinella | Forno a Legna a Patù (LE)</title>
     <meta name="description" content="Pizzeria artigianale a forno a legno nel Salento. Ingredienti 100% italiani, pizze classiche, speciali e al metro.">
@@ -77,6 +79,9 @@
 <link rel="stylesheet" href="mobile-header.css?v=20261031-unified-picker">
 <link rel="stylesheet" href="mobile-hero-video.css?v=20261101-mobile-release" media="(max-width:820px)">
 <link rel="stylesheet" href="home-type-rhythm.css?v=20261101-rosticceria">
+<link rel="stylesheet" href="home-menu-search.css?v=20261211">
+<script src="home-menu-search-data.js?v=20261211" defer></script>
+<script src="home-menu-search.js?v=20261211" defer></script>
 </head>
 <body class="mobile-hero-video home-responsive firma-classic-preview firma-home-balanced firma-overlay-mockup firma-overlay-wordmark font-body antialiased flex flex-col min-h-screen">
 
@@ -171,6 +176,8 @@
             <div class="text-center mb-16">
                 <h2 data-i18n="menu_title" class="font-heading text-4xl md:text-5xl text-brand-green mb-4">Il Nostro Menu</h2>
             </div>
+
+            <div class="hms-entry" data-hms-root></div>
 
             <!-- Griglia Principale: Classiche e Speciali -->
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 mb-16">
