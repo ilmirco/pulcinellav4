@@ -107,3 +107,41 @@ body.refined-banco{background:#ececea;overscroll-behavior:none}
 .refined-banco .screen.compact .shelf{grid-auto-rows:122px}.refined-banco .screen.compact .ingredient{grid-template-rows:44px 28px 48px;height:122px;min-height:122px}.refined-banco .screen.compact .ingredient-image{height:35px;width:62px;margin-bottom:1px}.refined-banco .screen.compact .ingredient-title{margin:0 4px}
 @media(min-width:600px){body.refined-banco{padding:12px 0}.refined-banco .studies{max-width:430px}.refined-banco .screen{height:calc(100dvh - 24px)!important;border-radius:22px;box-shadow:0 12px 36px #21251c20}.refined-banco .phone-shell{border-radius:22px}}
 @media(prefers-reduced-motion:reduce){.refined-banco .screen.sheet-settling,.refined-banco .ingredient,.refined-banco .add-order{transition:none}.ingredient-flight{display:none}}
+
+/* Colored category filter choices (matching desktop studio palette) */
+.refined-banco .filter-choices button[data-filter]{
+  --cat-color:#1a6b2a;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  font-weight:650;
+  border-color:color-mix(in srgb,var(--cat-color) 28%,#e5e3dc);
+  background:color-mix(in srgb,var(--cat-color) 8%,#fff);
+  color:color-mix(in srgb,var(--cat-color) 84%,#1f231e);
+  transition:background-color 140ms ease,border-color 140ms ease,color 140ms ease;
+}
+.refined-banco .filter-choices button[data-filter="all"]{--cat-color:#1a6b2a}
+.refined-banco .filter-choices button[data-filter="orto"]{--cat-color:#2e7d32}
+.refined-banco .filter-choices button[data-filter="salumi"]{--cat-color:#b83227}
+.refined-banco .filter-choices button[data-filter="formaggi"]{--cat-color:#c28418}
+.refined-banco .filter-choices button[data-filter="mare"]{--cat-color:#1e6f8c}
+.refined-banco .filter-choices button[data-filter="extra"]{--cat-color:#6a7d28}
+.refined-banco .filter-choices button[data-filter="base"]{--cat-color:#cc1515}
+.refined-banco .filter-choices button[data-filter]::before{
+  content:'';
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:var(--cat-color);
+  flex-shrink:0;
+}
+.refined-banco .filter-choices button[data-filter][aria-pressed=true]{
+  background:var(--cat-color);
+  border-color:var(--cat-color);
+  color:#fff;
+  box-shadow:0 3px 10px -4px color-mix(in srgb,var(--cat-color) 55%,transparent);
+}
+.refined-banco .filter-choices button[data-filter][aria-pressed=true]::before{
+  background:#fff;
+}

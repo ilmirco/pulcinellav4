@@ -570,3 +570,40 @@ body{font-optical-sizing:auto}
   .mobile-composer .order-heading h2{font-size:27px}
   .mobile-composer .mobile-action-price{font-weight:750;flex:0 0 auto;min-width:max-content;max-width:none;overflow:visible;text-overflow:clip}
 }
+
+/* Colored category filter pills (matching desktop studio palette) */
+.filters button[data-filter]{
+  --cat-color:#1a6b2a;
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  border-color:color-mix(in srgb,var(--cat-color) 28%,#e5e3dc);
+  background:color-mix(in srgb,var(--cat-color) 8%,#fff);
+  color:color-mix(in srgb,var(--cat-color) 84%,#1f231e);
+  transition:background-color 140ms ease,border-color 140ms ease,color 140ms ease;
+}
+.filters button[data-filter="all"]{--cat-color:#1a6b2a}
+.filters button[data-filter="orto"]{--cat-color:#2e7d32}
+.filters button[data-filter="salumi"]{--cat-color:#b83227}
+.filters button[data-filter="formaggi"]{--cat-color:#c28418}
+.filters button[data-filter="mare"]{--cat-color:#1e6f8c}
+.filters button[data-filter="extra"]{--cat-color:#6a7d28}
+.filters button[data-filter="base"]{--cat-color:#cc1515}
+.filters button[data-filter]::before{
+  content:'';
+  width:6px;
+  height:6px;
+  border-radius:50%;
+  background:var(--cat-color);
+  flex-shrink:0;
+}
+.filters button[data-filter][aria-pressed=true],
+.mobile-composer .filters button[data-filter][aria-pressed=true]{
+  background:var(--cat-color);
+  border-color:var(--cat-color);
+  color:#fff;
+  box-shadow:0 3px 10px -4px color-mix(in srgb,var(--cat-color) 55%,transparent);
+}
+.filters button[data-filter][aria-pressed=true]::before{
+  background:#fff;
+}

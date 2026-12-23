@@ -5,12 +5,12 @@
   const rows = [
     ['tomato','Pomodoro','base','formaggi',9,1,.79,0],
     ['fior','Fior di latte','formaggi','formaggi',0,19,.16,1],
+    ['olive','Olive','orto','orto',9,16,0.058,4],
     ['mushroom','Funghi freschi','orto','orto',0,36,0.115,3],
     ['salami','Salamino piccante','salumi','carni',0,18,0.115,3],
     ['ham','Prosciutto cotto','salumi','carni',1,12,0.17,3],
     ['cherry','Pomodorini freschi','orto','orto',1,28,0.085,3],
     ['rocket','Rucola','orto','orto',3,88,0.105,5],
-    ['olive','Olive','orto','orto',9,16,0.058,4],
     ['green-olive','Olive verdi','orto','orto',9,16,0.058,4],
     ['black-olive','Olive nere','orto','orto',8,16,0.058,4],
     ['pepper','Peperoni grigliati','orto','orto',4,18,0.145,3],

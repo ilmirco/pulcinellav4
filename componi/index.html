@@ -11,18 +11,20 @@
   <meta name="site-release" content="20261101-metre-slim-rim">
   <meta name="description" content="Componi le tue pizze Pulcinella, aggiungi focacce e sfizi dal menu e prepara il tuo ordine con un riepilogo PDF.">
   <title>Componi la tua pizza · Pizzeria Pulcinella, Patù</title>
-  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css?v=20261223-olive-cat">
   <link rel="preload" href="assets/dm-sans-variable.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="refinements.css?v=20261031-stable-startup">
   <link rel="stylesheet" href="language-picker.css">
+  <link rel="stylesheet" href="desktop-layout.css?v=20261223-desktop">
   <script src="asset-files.js?v=20261027-finiture-mobile" defer></script>
   <script src="recipe-previews.js?v=20261027-finiture-mobile" defer></script>
   <script src="ingredient-icons.js" defer></script>
   <script src="i18n-catalog.js?v=20261027-note-messaggio" defer></script>
   <script src="i18n.js" defer></script>
   <script src="language-picker.js?v=20261031-stable-startup-2" defer></script>
-  <script src="pizza.js?v=20261027-finiture-mobile" defer></script>
+  <script src="pizza.js?v=20261223-olive-cat" defer></script>
   <script src="formats.js" defer></script>
   <script src="preview-engine.js" defer></script>
   <script src="materials.js" defer></script>
@@ -63,7 +65,7 @@
             <div class="site-header-row">
                 <div class="site-header-brand-wrap">
                     <a href="../" class="site-header-brand">
-                        <img src="../logo.svg" alt="Logo Pizzeria Pulcinella" class="site-header-logo">
+                        <img src="../logo-header-1x.png" srcset="../logo-header-1x.png 1x, ../logo-header-2x.png 2x, ../logo-header-3x.png 3x" width="174" height="64" alt="Logo Pizzeria Pulcinella" class="site-header-logo">
                     </a>
                 </div>
 
@@ -172,5 +174,6 @@
     <footer class="order-footer"><div><span id="order-total-label">Totale ordine</span><strong id="order-total">0,00 €</strong><small id="order-pending" hidden></small></div><div class="order-footer-actions"><button id="share-order" class="quiet-action" type="button" aria-haspopup="dialog" aria-controls="share-dialog">Condividi l’ordine</button><a class="primary-button" id="order-pdf" download="pulcinella-il-mio-ordine.pdf" aria-disabled="true">Scarica PDF</a><a href="tel:+393398390660" class="order-call">Per ordinare, chiama</a></div></footer>
   </dialog>
   <noscript>Per comporre la pizza, abilita JavaScript nel browser.</noscript>
+  <script src="desktop-layout.js?v=20261223-desktop" defer></script>
 </body>
 </html>
