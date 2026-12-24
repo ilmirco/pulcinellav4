@@ -2,7 +2,13 @@
   'use strict';
   function create({getDesign,setDesign,isReady,announce,focusComposer,renderThumbnail,onPizzaAdded,onDraftChange,storageKey='pulcinella-order-v1'}){
     const O=root.PizzaOrder,P=root.Pulcinella,Q=root.PizzaFormats,I=root.PizzaI18n,$=s=>document.querySelector(s),storage=storageKey;
-    let order=O.create(),editingId=null,beforeEdit=null,category='sfizi',pdfURL=null,pdfGeneration=0,pdfTimer;
+    let order=O.create(),editingId=null,beforeEdit=null,category='sfizi',pdfURL=null,pdfGeneration=0,pdfTimer,lastPdfStamp='',pdfSeq=0;
+    function pdfFilename(){
+      const d=new Date(),pad=n=>String(n).padStart(2,'0');
+      const stamp=`${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`;
+      pdfSeq=stamp===lastPdfStamp?pdfSeq+1:0;lastPdfStamp=stamp;
+      return `pulcinella-ordine-${root.PizzaI18n.language}-${stamp+(pdfSeq?`-${pdfSeq}`:'')}.pdf`;
+    }
     const variants=new Map(),dietDrafts=new Map(),noteDrafts=new Map();let dietFormat=null;
     try{order=O.normalize(JSON.parse(localStorage.getItem(storage)));}catch{}
     function notify(message){$('#order-live').textContent=message;announce(message);}
@@ -47,7 +53,7 @@
       syncDiet();syncNote();onDraftChange?.();
     }
     async function preparePDF(){
-      const generation=++pdfGeneration,link=$('#order-pdf');link.download='pulcinella-order-'+root.PizzaI18n.language+'.pdf';link.removeAttribute('href');link.setAttribute('aria-disabled','true');link.textContent=order.lines.length?'Prepariamo il PDF…':'Scarica PDF';
+      const generation=++pdfGeneration,link=$('#order-pdf');link.download=pdfFilename();link.removeAttribute('href');link.setAttribute('aria-disabled','true');link.textContent=order.lines.length?'Prepariamo il PDF…':'Scarica PDF';
       if(pdfURL){URL.revokeObjectURL(pdfURL);pdfURL=null;}if(!order.lines.length)return;
       try{const bytes=await root.PizzaOrderPDF.generate(O.normalize(order));if(generation!==pdfGeneration)return;pdfURL=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));link.href=pdfURL;link.removeAttribute('aria-disabled');link.textContent='Scarica PDF';}
       catch{if(generation===pdfGeneration){link.textContent='Riprova a creare il PDF';link.removeAttribute('aria-disabled');announce('Non è stato possibile preparare il PDF. Tocca per riprovare.');}}

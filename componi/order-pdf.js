@@ -1,9 +1,23 @@
 (function(root){
   'use strict';
   const node=typeof module!=='undefined'&&module.exports,O=node?require('./order.js'):root.PizzaOrder,P=node?require('./pizza.js'):root.Pulcinella;
-  const lib=node?require('./vendor/pdf-lib.min.js'):root.PDFLib;
   const I=node?require('./i18n.js'):root.PizzaI18n,U=node?require('./pdf-unicode.js'):root.PizzaUnicodePDF;
+  let pdfLibJob=null;
+  function ensurePDFLib(){
+    if(node)return Promise.resolve(require('./vendor/pdf-lib.min.js'));
+    if(root.PDFLib)return Promise.resolve(root.PDFLib);
+    if(pdfLibJob)return pdfLibJob;
+    pdfLibJob=new Promise((resolve,reject)=>{
+      const script=root.document.createElement('script');
+      script.src='vendor/pdf-lib.min.js';
+      script.onload=()=>root.PDFLib?resolve(root.PDFLib):reject(new Error('PDFLib unavailable'));
+      script.onerror=()=>{pdfLibJob=null;reject(new Error('Failed to load PDFLib'));};
+      root.document.head.append(script);
+    });
+    return pdfLibJob;
+  }
   async function generate(raw,{date=new Date()}={}){
+    const lib=await ensurePDFLib();
     const order=O.normalize(raw),totals=O.totals(order),{PDFDocument,StandardFonts,rgb}=lib;
     const doc=await PDFDocument.create();doc.setTitle(I.text('Il tuo ordine')+' - Pizzeria Pulcinella');doc.setAuthor('Pizzeria Pulcinella');doc.setCreationDate(date);
     const latinRegular=await doc.embedFont(StandardFonts.Helvetica),latinBold=await doc.embedFont(StandardFonts.HelveticaBold),latinSerif=await doc.embedFont(StandardFonts.TimesRomanBold);

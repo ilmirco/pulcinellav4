@@ -351,23 +351,44 @@ html.site-finish[data-button-variant="fume-luce"] .order-dialog .order-product-a
 }
 .order-dialog .order-menu-source{color:var(--cart-muted)}
 
-/* Footer (Proposta A) */
+/* Footer (2-row aligned grid, black total, monochrome buttons, Proposta B call link) */
 .order-dialog .order-footer{
+  display:grid;
+  grid-template-columns:auto minmax(0,1fr);
+  align-items:center;
+  column-gap:16px;
+  row-gap:10px;
   background:var(--cart-paper);
   border-top:1px solid var(--cart-line);
-  padding:16px 26px;
+  padding:16px 26px 12px;
+}
+.order-dialog .order-footer>div:first-child{
+  grid-column:1;
+  grid-row:1;
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+}
+.order-dialog .order-footer-actions{
+  grid-column:2;
+  grid-row:1;
+  display:flex;
+  flex-direction:row;
+  align-items:center;
+  justify-content:flex-end;
+  gap:10px;
 }
 .order-dialog .order-footer strong{
   font:600 26px/1.1 var(--cart-serif);
   font-variant-numeric:lining-nums tabular-nums;
-  color:var(--cart-green);
+  color:var(--cart-ink);
 }
 .order-dialog :is(.order-mobile-tabs button,.order-categories button,.order-product-add,#share-order,#order-pdf,.order-amount button) :is(.direction-light,.direction-ripple){
   display:none!important;
 }
-html.site-finish .order-dialog #share-order,
-html.site-finish[data-button-variant="fume-luce"] .order-dialog #share-order,
-.order-dialog #share-order{
+html.site-finish .order-dialog :is(#share-order,#order-pdf),
+html.site-finish[data-button-variant="fume-luce"] .order-dialog :is(#share-order,#order-pdf),
+.order-dialog :is(#share-order,#order-pdf){
   border:1px solid var(--cart-line-strong);
   border-radius:8px;
   background:var(--cart-surface);
@@ -375,48 +396,48 @@ html.site-finish[data-button-variant="fume-luce"] .order-dialog #share-order,
   box-shadow:none;
   color:var(--cart-ink);
   min-height:44px;
+  min-width:144px;
   padding:10px 14px;
   font-size:13px;
   font-weight:650;
+  justify-content:center;
+  width:auto;
 }
 @media(hover:hover) and (pointer:fine){
-  html.site-finish .order-dialog #share-order:hover:not(:disabled),
-  html.site-finish[data-button-variant="fume-luce"] .order-dialog #share-order:hover:not(:disabled),
-  .order-dialog #share-order:hover:not(:disabled){
+  html.site-finish .order-dialog :is(#share-order,#order-pdf):hover:not(:disabled):not([aria-disabled="true"]),
+  html.site-finish[data-button-variant="fume-luce"] .order-dialog :is(#share-order,#order-pdf):hover:not(:disabled):not([aria-disabled="true"]),
+  .order-dialog :is(#share-order,#order-pdf):hover:not(:disabled):not([aria-disabled="true"]){
     background:var(--cart-soft);
     border-color:#bdb6a8;
+    color:var(--cart-ink);
     box-shadow:none;
     transform:none;
   }
 }
-html.site-finish .order-dialog #order-pdf,
-html.site-finish[data-button-variant="fume-luce"] .order-dialog #order-pdf,
-.order-dialog #order-pdf{
-  background:var(--cart-green);
-  background-image:none;
-  border:1px solid var(--cart-green);
-  border-radius:8px;
-  box-shadow:none;
-  color:#fff;
-  min-height:44px;
-  padding:10px 16px;
-  font-size:13px;
-  font-weight:650;
+.order-dialog .order-footer .order-call{
+  grid-column:1 / -1;
+  grid-row:2;
+  justify-self:center;
+  display:inline-flex;
+  align-items:center;
   justify-content:center;
-}
-@media(hover:hover) and (pointer:fine){
-  html.site-finish .order-dialog #order-pdf:hover:not([aria-disabled="true"]),
-  html.site-finish[data-button-variant="fume-luce"] .order-dialog #order-pdf:hover:not([aria-disabled="true"]),
-  .order-dialog #order-pdf:hover:not([aria-disabled="true"]){
-    background:var(--cart-green-dark);
-    border-color:var(--cart-green-dark);
-    box-shadow:none;
-    transform:none;
-  }
-}
-.order-dialog .order-call{
+  gap:6px;
+  min-height:32px;
   color:var(--cart-body);
+  font-size:12.5px;
   font-weight:600;
+  text-decoration:none;
+}
+.order-dialog .order-footer .order-call:hover{
+  text-decoration:underline;
+  text-underline-offset:3px;
+}
+.order-dialog .order-footer .order-call svg{
+  width:14px;
+  height:14px;
+  color:var(--cart-red);
+  stroke-width:2;
+  flex-shrink:0;
 }
 .order-dialog :is(.order-mobile-tabs button,.order-categories button,.order-product-add,#share-order,#order-pdf,.order-amount button,.close-dialog):focus-visible{
   outline:2px solid var(--cart-ink);
@@ -432,21 +453,6 @@ html.site-finish[data-button-variant="fume-luce"] .order-dialog #order-pdf,
     outline-offset:1px;
   }
 }
-@media(min-width:821px){
-  .order-dialog .order-footer-actions{
-    display:grid;
-    grid-template-columns:auto auto;
-    align-items:center;
-    gap:6px 10px;
-  }
-  .order-dialog .order-footer-actions #order-pdf{
-    min-width:152px;
-  }
-  .order-dialog .order-footer .order-call{
-    grid-column:1 / -1;
-    justify-self:end;
-  }
-}
 
 /* Mobile responsive */
 @media(max-width:820px),(max-width:1100px) and (max-height:500px){
@@ -460,33 +466,36 @@ html.site-finish[data-button-variant="fume-luce"] .order-dialog #order-pdf,
     padding:16px 16px 20px;
   }
   .order-dialog .order-footer{
-    gap:12px;
-    padding:12px 16px max(12px,env(safe-area-inset-bottom));
+    column-gap:10px;
+    row-gap:8px;
+    padding:12px 16px max(10px,env(safe-area-inset-bottom));
   }
   .order-dialog .order-footer strong{font-size:23px}
   .order-dialog .order-footer-actions{
     display:grid;
     grid-template-columns:repeat(2,minmax(0,1fr));
     gap:6px;
-    flex:1;
+    width:100%;
     min-width:0;
-    max-width:260px;
+    max-width:250px;
+    justify-self:end;
     align-items:stretch;
   }
-  .order-dialog .order-footer-actions #share-order,
-  .order-dialog .order-footer-actions #order-pdf{
+  html.site-finish .order-dialog .order-footer-actions :is(#share-order,#order-pdf),
+  html.site-finish[data-button-variant="fume-luce"] .order-dialog .order-footer-actions :is(#share-order,#order-pdf),
+  .order-dialog .order-footer-actions :is(#share-order,#order-pdf){
     min-width:0;
     width:100%;
-    padding:8px 8px;
+    padding:8px 6px;
     font-size:12px;
     line-height:1.2;
     min-height:44px;
+    text-align:center;
+    white-space:normal;
   }
-  .order-dialog .order-footer-actions .order-call{
-    grid-column:1 / -1;
-    min-height:36px;
-    display:grid;
-    place-items:center;
+  .order-dialog .order-footer .order-call{
+    min-height:32px;
+    font-size:12px;
   }
 }
 @media(max-width:359px){

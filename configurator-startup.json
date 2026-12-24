@@ -27,7 +27,6 @@
     "componi/ingredient-assets.js",
     "componi/base-surface.js?v=20261027-finiture-mobile",
     "componi/long-renderer.js?v=20261101-metro-bordo-sottile",
-    "componi/vendor/pdf-lib.min.js",
     "componi/order.js",
     "componi/pizza-personal.js",
     "componi/pdf-unicode.js",
@@ -58,7 +57,6 @@
     "configuratore/surface.css?v=20261106-controlli-formato-320",
     "configuratore/app.js?v=20261106-controlli-formato-320",
     "configuratore/cartone-aperto-v2.svg",
-    "configuratore/cartone-bianco.svg",
     "configuratore/margherita.webp"
   ]
 }

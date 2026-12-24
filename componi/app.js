@@ -233,7 +233,7 @@
       if($('#zoom-dialog').open)refreshZoom();syncControls();baseWarmup.warm(V.warmingFiles(snapshot));
     }catch{if(token===previewToken)previewError();}
   }
-  function render(){renderSections();renderPantry();renderRecipe();syncControls();if(ready)renderPreview();}
+  function render(){renderSections();renderPantry();renderRecipe();syncControls();if(ready&&!studioMode)renderPreview();}
   function focusComposer(panel='ingredients'){if(mobileUI?.matches){mobileUI.setPanel(panel,{focus:true});return;}requestAnimationFrame(()=>{const field=panel==='recipe'?$('#recipe-title'):$('#pizza-picker-open');field.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'center'});field.focus({preventScroll:true});});}
   function trimSprite(image,cell,crumbs=false){
     const tile=document.createElement('canvas'),w=Math.floor(image.naturalWidth/4),h=Math.floor(image.naturalHeight/4);tile.width=w;tile.height=h;
@@ -398,8 +398,15 @@
     ctx.fillStyle='#66665e';ctx.font='22px "DM Sans",sans-serif';ctx.fillText('pulcinellapatu.it',80,height-35);
     return new Promise((resolve,reject)=>out.toBlob(blob=>blob?resolve(blob):reject(new Error('Esportazione non disponibile.')),'image/png'));
   }
-  let imageGeneration=0;
-  async function showResult(){const generation=++imageGeneration;if(!ready||previewBusy||!Q.validate(design).valid)return;const snapshot=Q.normalize(design);drawDesign($('#result-canvas'),snapshot);$('#result-dialog').classList.toggle('is-long',snapshot.format!=='round');$('#result-summary').textContent=Q.title(snapshot)+'\n'+Q.summary(snapshot);const link=$('#download');link.download='pulcinella-pizza-'+I.language+'.png';link.removeAttribute('href');link.textContent='Prepariamo la tua immagine…';link.setAttribute('aria-disabled','true');$('#result-dialog').showModal();
+  let imageGeneration=0,lastStamp='',stampSeq=0;
+  function downloadFilename(prefix,lang,ext,rawTitle=''){
+    const d=new Date(),pad=n=>String(n).padStart(2,'0');
+    const stamp=`${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`;
+    stampSeq=stamp===lastStamp?stampSeq+1:0;lastStamp=stamp;
+    const slug=String(rawTitle||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,24);
+    return `${[prefix,slug,lang,stamp+(stampSeq?`-${stampSeq}`:'')].filter(Boolean).join('-')}.${ext}`;
+  }
+  async function showResult(){const generation=++imageGeneration;if(!ready||previewBusy||!Q.validate(design).valid)return;const snapshot=Q.normalize(design);drawDesign($('#result-canvas'),snapshot);$('#result-dialog').classList.toggle('is-long',snapshot.format!=='round');$('#result-summary').textContent=Q.title(snapshot)+'\n'+Q.summary(snapshot);const link=$('#download');link.download=downloadFilename('pulcinella-pizza',I.language,'png',Q.title(snapshot));link.removeAttribute('href');link.textContent='Prepariamo la tua immagine…';link.setAttribute('aria-disabled','true');$('#result-dialog').showModal();
     try{const blob=await exportImage(snapshot);if(generation!==imageGeneration)return;if(downloadUrl)URL.revokeObjectURL(downloadUrl);downloadUrl=URL.createObjectURL(blob);link.href=downloadUrl;link.innerHTML='Scarica pizza e ricetta <span aria-hidden="true">↓</span>';link.removeAttribute('aria-disabled');}catch{link.textContent='Immagine non disponibile';announce('Non è stato possibile creare il PNG. Riprova a salvare.');}}
   $('#save').addEventListener('click',showResult);$('#mobile-save').addEventListener('click',showResult);
   window.addEventListener('pagehide',()=>{if(downloadUrl)URL.revokeObjectURL(downloadUrl);});
@@ -433,11 +440,19 @@
     return{reset(){generation++;queue=[];observer?.disconnect();},watch(host,id){const recipe=P.menu.find(item=>item.id===id),snapshot=Q.create(recipe?.servings||{});host.dataset.previewRecipe=id;snapshots.set(host,snapshot);if(observer)observer.observe(host);else enqueue(host);}};
   }
   // Local design studies can reuse this renderer without changing this composer's state.
+  const studioPreviewCache=new Map();let studioAtlasWarmed=false;
+  const revokeLater=url=>{if(url&&url.startsWith('blob:'))setTimeout(()=>URL.revokeObjectURL(url),1000);};
+  if(studioMode)window.addEventListener('pagehide',()=>{for(const item of studioPreviewCache.values())if(item.url?.startsWith('blob:'))URL.revokeObjectURL(item.url);studioPreviewCache.clear();});
   if(studioMode)window.PulcinellaStudioRenderer={
     ingredients:P.ingredients,menu:P.menu,categories:P.categories,
-    async previewDesign(raw,{carton=false}={}){
-      const snapshot=Q.normalize(raw);await assetsReady;await ensureDesignAssets(snapshot);
-      const target=document.createElement('canvas'),g=Q.geometry(snapshot.format);target.width=1100;target.height=Math.round(1100/g.aspect);drawDesign(target,snapshot);
+    async previewDesign(raw,{carton=false,width=820}={}){
+      const snapshot=Q.normalize(raw),targetWidth=Math.min(900,Math.max(600,Math.round(width||800)));
+      const key=JSON.stringify([snapshot.format,!!carton,targetWidth,Q.sections(snapshot)]);
+      if(studioPreviewCache.has(key)){
+        const cached=studioPreviewCache.get(key);studioPreviewCache.delete(key);studioPreviewCache.set(key,cached);return cached;
+      }
+      await assetsReady;await ensureDesignAssets(snapshot);
+      const target=document.createElement('canvas'),g=Q.geometry(snapshot.format);target.width=targetWidth;target.height=Math.round(targetWidth/g.aspect);drawDesign(target,snapshot);
       let photo=target,aspect=g.aspect;
       if(carton&&snapshot.format!=='round'){
         // Remove transparent renderer padding only. Keep the entire crust and a
@@ -447,8 +462,14 @@
         photo.getContext('2d').drawImage(target,target.width*left/g.width,target.height*top/g.height,target.width*width/g.width,target.height*height/g.height,0,0,photo.width,photo.height);
         aspect=width/height;
       }
+      const blob=await new Promise(resolve=>photo.toBlob(resolve,'image/webp',.86));
+      const url=blob?URL.createObjectURL(blob):photo.toDataURL('image/webp',.86);
       const quote=Q.quote(snapshot),validation=Q.validate(snapshot);
-      return{url:photo.toDataURL('image/webp',.94),name:Q.sectionName(snapshot),title:Q.title(snapshot),parts:Q.sections(snapshot).map((part,n)=>({name:Q.sectionName(snapshot,n),label:Q.partLabel(snapshot,n),servings:{...part}})),aspect,price:quote.total===null?'Da confermare':P.money(quote.total),total:quote.total,valid:validation.valid,message:validation.message};
+      const result={url,name:Q.sectionName(snapshot),title:Q.title(snapshot),parts:Q.sections(snapshot).map((part,n)=>({name:Q.sectionName(snapshot,n),label:Q.partLabel(snapshot,n),servings:{...part}})),aspect,price:quote.total===null?'Da confermare':P.money(quote.total),total:quote.total,valid:validation.valid,message:validation.message};
+      studioPreviewCache.set(key,result);
+      while(studioPreviewCache.size>10){const oldest=studioPreviewCache.keys().next().value;revokeLater(studioPreviewCache.get(oldest).url);studioPreviewCache.delete(oldest);}
+      if(!studioAtlasWarmed){studioAtlasWarmed=true;const popular=Object.values(M.atlases).filter(f=>!atlasImages.has(f)&&!assets[f]);if(popular.length)baseWarmup.warm(popular);}
+      return result;
     },
     async preview(servings,format='round'){await assetsReady;let snapshot=Q.create(servings);const name=Q.title(snapshot);if(format!=='round'&&Object.hasOwn(Q.formats,format)){snapshot=Q.setFormat(snapshot,format);snapshot.drafts[format]=snapshot.drafts[format].map(()=>({...servings}));snapshot.recipes[format]=snapshot.drafts[format].map(()=>P.match(servings)?.id||null);}await ensureDesignAssets(snapshot);const target=document.createElement('canvas');target.width=900;target.height=Math.round(900/Q.geometry(snapshot.format).aspect);drawDesign(target,snapshot);const price=Q.quote(snapshot).total;return{url:target.toDataURL('image/webp',.94),name,aspect:Q.geometry(snapshot.format).aspect,price:price===null?'Da definire':P.money(price)};}
   };
@@ -458,7 +479,7 @@
   const orderUI=window.PizzaOrderUI.create({getDesign:()=>Q.normalize(design),setDesign:next=>commitDesign(next),isReady:()=>ready&&!previewBusy,announce,focusComposer:returnToStudio,renderThumbnail,storageKey:'pulcinella-order-v1',onPizzaAdded:(value,meta)=>{experienceUI?.confirm(value,meta);window.dispatchEvent(new CustomEvent('pizza-carton-added',{detail:{value,meta}}));},onDraftChange:()=>{experienceUI?.sync();if(studioMode)queueMicrotask(emitStudioState);}});
   mobileUI=window.PizzaMobileUI.create({getDesign:()=>Q.normalize(design),isReady:()=>ready,choose,empty:()=>$('#empty').click(),undo:()=>$('#undo').click(),reset:()=>$('#reset').click(),onLayout:render,createRecipePreviews});
   pizzaPickerUI=window.PizzaPickerUI.create({getDesign:()=>Q.normalize(design),isReady:()=>ready,choose,empty:()=>$('#empty').click(),select:selectActive,createRecipePreviews});
-  experienceUI=window.PizzaExperienceUI.create({getComposition:()=>({design:Q.normalize(design),options:orderUI.options(),note:orderUI.note()}),getOrder:orderUI.snapshot,isReady:()=>ready&&!previewBusy,restore:value=>orderUI.restore(value,{panel:mobileUI.matches?'menu':'recipe'}),startNewPizza:orderUI.startNewPizza,openOrder:orderUI.open,renderThumbnail,announce,orderShareAsImage:studioMode,makePizzaFile:async value=>new File([await exportImage(value.design,value)],'pulcinella-pizza-'+I.language+'.png',{type:'image/png'}),makeOrderFile:async order=>studioMode?new File([await exportOrderImage(order)],'pulcinella-ordine-'+I.language+'.png',{type:'image/png'}):new File([await window.PizzaOrderPDF.generate(order)],'pulcinella-ordine-'+I.language+'.pdf',{type:'application/pdf'})});
+  experienceUI=window.PizzaExperienceUI.create({getComposition:()=>({design:Q.normalize(design),options:orderUI.options(),note:orderUI.note()}),getOrder:orderUI.snapshot,isReady:()=>ready&&!previewBusy,restore:value=>orderUI.restore(value,{panel:mobileUI.matches?'menu':'recipe'}),startNewPizza:orderUI.startNewPizza,openOrder:orderUI.open,renderThumbnail,announce,orderShareAsImage:studioMode,makePizzaFile:async value=>new File([await exportImage(value.design,value)],downloadFilename('pulcinella-pizza',I.language,'png',Q.title(value.design)),{type:'image/png'}),makeOrderFile:async order=>studioMode?new File([await exportOrderImage(order)],downloadFilename('pulcinella-ordine',I.language,'png'),{type:'image/png'}):new File([await window.PizzaOrderPDF.generate(order)],downloadFilename('pulcinella-ordine',I.language,'pdf'),{type:'application/pdf'})});
   if(studioMode){
     const style=document.createElement('link');style.rel='stylesheet';style.href='studio-order-surface.css?v=20261106-barra-condivisione';document.head.append(style);document.documentElement.classList.add('studio-order-host');
     const optionsDialog=document.createElement('dialog');optionsDialog.id='studio-options-dialog';optionsDialog.className='dialog studio-options-dialog';optionsDialog.setAttribute('aria-labelledby','studio-options-title');
