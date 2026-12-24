@@ -37,6 +37,87 @@
 
     document.body.classList.add('desktop-studio');
 
+    // Inject lazy-loadable desktop game CTA (0 KB / 0 ms overhead until clicked)
+    const toolbar = $('.composer-toolbar');
+    let gameLoadPromise = null;
+    if (toolbar && !$('#pbg-challenge-toggle')) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.id = 'pbg-challenge-toggle';
+      btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><rect x="2.5" y="6.5" width="19" height="11" rx="5.5"/><path d="M8 10v4m-2-2h4"/><circle cx="15.5" cy="10.8" r="1" fill="currentColor" stroke="none"/><circle cx="17.8" cy="13.2" r="1" fill="currentColor" stroke="none"/></svg><span>Gioca · Sfida del Pizzaiolo</span>';
+      toolbar.insertBefore(btn, toolbar.firstChild);
+
+      const loadGameStyles = () => new Promise((resolve, reject) => {
+        const existing = document.querySelector('link[data-pbg-style]');
+        if (existing) { resolve(); return; }
+        const link = document.createElement('link');
+        link.rel = 'stylesheet';
+        link.href = 'banco-game.css?v=20261224-v11';
+        link.media = '(min-width: 821px)';
+        link.dataset.pbgStyle = '1';
+        link.onload = () => resolve();
+        link.onerror = () => reject(new Error('CSS load failed'));
+        document.head.appendChild(link);
+      });
+
+      const loadGameScript = () => new Promise((resolve, reject) => {
+        if (window.PulcinellaBancoGame?.startChallenge) { resolve(); return; }
+        const existing = document.querySelector('script[data-pbg-script]');
+        if (existing) {
+          existing.addEventListener('load', () => resolve(), { once: true });
+          existing.addEventListener('error', () => reject(new Error('JS load failed')), { once: true });
+          return;
+        }
+        window.__pbgAutoStart = true;
+        const script = document.createElement('script');
+        script.src = 'banco-game.js?v=20261224-v11';
+        script.dataset.pbgScript = '1';
+        script.onload = () => resolve();
+        script.onerror = () => reject(new Error('JS load failed'));
+        document.body.appendChild(script);
+      });
+
+      const waitForGameReady = () => new Promise((resolve) => {
+        let tries = 0;
+        const check = () => {
+          if (window.PulcinellaBancoGame?.startChallenge || tries >= 80) { resolve(); return; }
+          tries += 1;
+          setTimeout(check, 50);
+        };
+        check();
+      });
+
+      btn.addEventListener('click', () => {
+        if (window.PulcinellaBancoGame?.startChallenge) {
+          window.PulcinellaBancoGame.startChallenge();
+          return;
+        }
+        if (gameLoadPromise) return;
+        const label = btn.querySelector('span');
+        btn.disabled = true;
+        btn.classList.add('is-loading');
+        if (label) label.textContent = 'Caricamento sfida…';
+
+        gameLoadPromise = Promise.all([loadGameStyles(), loadGameScript()])
+          .then(() => waitForGameReady())
+          .then(() => {
+            btn.disabled = false;
+            btn.classList.remove('is-loading');
+            if (label) label.textContent = 'Gioca · Sfida del Pizzaiolo';
+            if (window.PulcinellaBancoGame?.startChallenge && !window.PulcinellaBancoGame.getState().challengeActive) {
+              window.PulcinellaBancoGame.startChallenge();
+            }
+          })
+          .catch(() => {
+            gameLoadPromise = null;
+            window.__pbgAutoStart = false;
+            btn.disabled = false;
+            btn.classList.remove('is-loading');
+            if (label) label.textContent = 'Riprova · Sfida del Pizzaiolo';
+          });
+      });
+    }
+
     // Move long-format controls (#meter-split, #flavor-tabs) into the center column above the pizza
     // so both side panels keep fixed full height and the narrower long pizza gets clean breathing room.
     const pizzaPreview = $('.pizza-preview');

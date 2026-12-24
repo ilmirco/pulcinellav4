@@ -49,10 +49,85 @@
     box-sizing: border-box;
   }
 
-  /* Format picker buttons: larger, clearer sublabels */
+  /* Format picker buttons: larger, clearer sublabels + 3-column toolbar with lazy Game CTA */
   body.desktop-studio .composer-toolbar {
     margin-bottom: 10px;
     flex-shrink: 0;
+  }
+
+  body.desktop-studio:not(.pbg-challenge-mode) .composer-toolbar {
+    display: grid;
+    grid-template-columns: minmax(250px, 1fr) minmax(0, min(720px, calc(100% - 530px))) minmax(250px, 1fr);
+    align-items: center;
+    gap: 14px;
+  }
+
+  body.desktop-studio:not(.pbg-challenge-mode) .composer-toolbar .format-picker {
+    grid-column: 2;
+    grid-row: 1;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  body.desktop-studio:not(.pbg-challenge-mode) .composer-toolbar .intro {
+    grid-column: 3;
+    grid-row: 1;
+    margin: 0;
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  body.desktop-studio #pbg-challenge-toggle {
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 52px;
+    padding: 0 20px;
+    border-radius: 13px;
+    border: 1px solid #a81010;
+    background: #cc1515;
+    color: #ffffff;
+    font: 700 15.5px/1 var(--sans);
+    white-space: nowrap;
+    box-shadow: 0 3px 0 #940f0f, 0 8px 18px -8px rgba(204, 21, 21, 0.45);
+    transition: transform 110ms var(--studio-ease-out), box-shadow 110ms var(--studio-ease-out), background-color 140ms ease;
+  }
+
+  body.desktop-studio #pbg-challenge-toggle svg {
+    width: 20px;
+    height: 20px;
+    stroke-width: 2;
+    color: #ffffff;
+    flex-shrink: 0;
+  }
+
+  body.desktop-studio #pbg-challenge-toggle:active:not(:disabled) {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 #940f0f;
+  }
+
+  body.desktop-studio #pbg-challenge-toggle.is-loading {
+    opacity: 0.78;
+    cursor: progress;
+  }
+
+  body.desktop-studio.pbg-challenge-mode .composer-toolbar {
+    display: none !important;
+  }
+
+  @media (max-width: 1360px) {
+    body.desktop-studio:not(.pbg-challenge-mode) .composer-toolbar {
+      grid-template-columns: minmax(215px, 1fr) minmax(0, min(620px, calc(100% - 455px))) minmax(215px, 1fr);
+      gap: 10px;
+    }
+    body.desktop-studio #pbg-challenge-toggle {
+      min-height: 46px;
+      padding: 0 14px;
+      font-size: 14px;
+    }
   }
 
   body.desktop-studio .format-picker button {
@@ -840,6 +915,9 @@
   }
 
   @media (hover: hover) and (pointer: fine) {
+    body.desktop-studio #pbg-challenge-toggle:hover:not(:disabled) {
+      background: #b51212;
+    }
     body.desktop-studio .ingredient:hover {
       border-color: #c8c4b8;
       transform: translateY(-2px);
