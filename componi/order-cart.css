@@ -1,0 +1,502 @@
+/* Cart restyling: Version A (Carta & Inchiostro) with Version B (Comanda) segmented tabs.
+   Loaded after site-finish.css so fume-luce overrides do not alter cart controls. */
+.order-dialog{
+  --cart-paper:#faf9f6;
+  --cart-surface:#ffffff;
+  --cart-soft:#f3f1ec;
+  --cart-soft-strong:#e7e3da;
+  --cart-hover:#ebe7df;
+  --cart-ink:#111111;
+  --cart-body:#252520;
+  --cart-muted:#6e6c63;
+  --cart-line:#e4e0d8;
+  --cart-line-strong:#d4cfc5;
+  --cart-green:#1a6b2a;
+  --cart-green-dark:#145421;
+  --cart-red:#cc1515;
+  --cart-serif:'Playfair Display',Georgia,serif;
+  background:var(--cart-paper);
+  color:var(--cart-body);
+  border:1px solid var(--cart-line-strong);
+  border-radius:14px;
+  box-shadow:0 20px 60px rgba(17,17,17,.18);
+}
+.order-dialog::backdrop{
+  background:rgba(17,17,17,.45);
+  backdrop-filter:blur(3px);
+}
+
+/* Header (Proposta A + 3px tricolore top edge) */
+.order-dialog .order-heading{
+  position:sticky;
+  top:0;
+  z-index:3;
+  background:var(--cart-paper);
+  border-bottom:1px solid var(--cart-line);
+  padding:20px 26px 16px;
+}
+.order-dialog .order-heading::before{
+  content:'';
+  position:absolute;
+  top:0;
+  left:0;
+  right:0;
+  height:3px;
+  background:linear-gradient(90deg,var(--cart-green) 0 33.333%,#fff 33.333% 66.666%,var(--cart-red) 66.666%);
+}
+.order-dialog .order-heading>div:first-child{
+  display:flex;
+  flex-direction:column;
+  min-width:0;
+}
+.order-dialog .order-heading h2{
+  order:1;
+  font:600 30px/1.15 var(--cart-serif);
+  letter-spacing:-.02em;
+  color:var(--cart-ink);
+  margin:0;
+}
+.order-dialog .order-heading>div:first-child>p:first-child{
+  order:2;
+  font:400 12px/1.4 var(--sans);
+  color:var(--cart-muted);
+  margin:4px 0 0;
+}
+.order-dialog .order-heading .order-live{
+  order:3;
+  color:var(--cart-muted);
+  font-size:11px;
+  margin:4px 0 0;
+  min-height:0;
+}
+.order-dialog .order-heading .order-live:empty{display:none}
+.order-dialog .order-heading .close-dialog{
+  position:static;
+  width:40px;
+  height:40px;
+  flex-shrink:0;
+  margin-left:16px;
+  border-radius:8px;
+  border:1px solid var(--cart-line-strong);
+  background:var(--cart-surface);
+  color:var(--cart-body);
+  font-size:24px;
+  line-height:1;
+  display:grid;
+  place-items:center;
+  transition:background-color 140ms ease,border-color 140ms ease;
+}
+@media(hover:hover) and (pointer:fine){
+  .order-dialog .order-heading .close-dialog:hover{
+    background:var(--cart-soft);
+    border-color:var(--cart-line-strong);
+  }
+}
+
+/* Mobile tabs (Proposta B — Comanda segmented control) */
+.order-dialog .order-mobile-tabs{
+  background:var(--cart-soft);
+  border:1px solid #dcd7cd;
+  border-radius:8px;
+  padding:3px;
+  gap:3px;
+  margin-top:12px;
+}
+html.site-finish .order-dialog .order-mobile-tabs button,
+html.site-finish[data-button-variant="fume-luce"] .order-dialog .order-mobile-tabs button,
+.order-dialog .order-mobile-tabs button{
+  min-height:38px;
+  padding:6px 10px;
+  border:1.5px solid transparent;
+  border-radius:6px;
+  background:transparent;
+  background-image:none;
+  box-shadow:none;
+  color:var(--cart-muted);
+  font-size:13px;
+  font-weight:600;
+  transform:none;
+  transition:background-color 140ms ease,border-color 140ms ease,color 140ms ease;
+}
+html.site-finish .order-dialog .order-mobile-tabs button[aria-pressed="true"],
+html.site-finish[data-button-variant="fume-luce"] .order-dialog .order-mobile-tabs button[aria-pressed="true"],
+.order-dialog .order-mobile-tabs button[aria-pressed="true"]{
+  background:var(--cart-surface);
+  background-image:none;
+  border-color:var(--cart-ink);
+  color:var(--cart-ink);
+  font-weight:700;
+  box-shadow:none;
+}
+@media(hover:hover) and (pointer:fine){
+  html.site-finish .order-dialog .order-mobile-tabs button:hover:not([aria-pressed="true"]),
+  html.site-finish[data-button-variant="fume-luce"] .order-dialog .order-mobile-tabs button:hover:not([aria-pressed="true"]),
+  .order-dialog .order-mobile-tabs button:hover:not([aria-pressed="true"]){
+    background:rgba(255,255,255,.55);
+    color:var(--cart-ink);
+    transform:none;
+    box-shadow:none;
+  }
+  html.site-finish .order-dialog .order-mobile-tabs button[aria-pressed="true"]:hover,
+  html.site-finish[data-button-variant="fume-luce"] .order-dialog .order-mobile-tabs button[aria-pressed="true"]:hover{
+    background:var(--cart-surface);
+    transform:none;
+    box-shadow:none;
+  }
+}
+
+/* Basket column (Proposta A) */
+.order-dialog .order-basket{
+  background:var(--cart-paper);
+  padding:20px 26px 24px;
+}
+.order-dialog .order-basket-heading>span{color:var(--cart-muted)}
+.order-dialog .order-basket-heading button{
+  color:var(--cart-ink);
+  text-decoration:underline;
+  text-underline-offset:3px;
+  text-decoration-color:#b8b2a6;
+}
+.order-dialog .order-empty{border-bottom:1px solid var(--cart-line)}
+.order-dialog .order-empty p{
+  font:600 24px/1.25 var(--cart-serif);
+  color:var(--cart-ink);
+}
+.order-dialog .order-empty span{color:var(--cart-muted)}
+.order-dialog .order-line{border-bottom:1px solid var(--cart-line)}
+.order-dialog .order-line h3{
+  font:600 20px/1.25 var(--cart-serif);
+  color:var(--cart-ink);
+}
+.order-dialog .order-line-price{
+  color:var(--cart-green);
+  font-size:14px;
+  font-weight:700;
+}
+.order-dialog .order-line-description .order-line-subtitle{
+  color:var(--cart-muted);
+  font-size:12px;
+}
+.order-dialog .order-line-description .order-line-tastes,
+.order-dialog .order-line-description .order-line-variations{
+  color:var(--cart-body);
+}
+.order-dialog .order-line-note{
+  border-left:2px solid var(--cart-line-strong);
+  color:var(--cart-body);
+}
+.order-dialog .order-line-ingredients summary{
+  color:var(--cart-muted);
+  font-weight:600;
+}
+.order-dialog .order-line>.pizza-thumb{
+  border-radius:8px;
+  background:var(--cart-soft);
+  border:1px solid var(--cart-line);
+}
+.order-dialog .order-amount{
+  border:1px solid var(--cart-line-strong);
+  border-radius:8px;
+  background:var(--cart-surface);
+}
+html.site-finish .order-dialog .order-amount button,
+html.site-finish[data-button-variant="fume-luce"] .order-dialog .order-amount button,
+.order-dialog .order-amount button{
+  background:transparent;
+  background-image:none;
+  box-shadow:none;
+  color:var(--cart-ink);
+  width:38px;
+  height:38px;
+  transform:none;
+}
+@media(hover:hover) and (pointer:fine){
+  html.site-finish .order-dialog .order-amount button:hover:not(:disabled),
+  html.site-finish[data-button-variant="fume-luce"] .order-dialog .order-amount button:hover:not(:disabled),
+  .order-dialog .order-amount button:hover:not(:disabled){
+    background:var(--cart-soft);
+    color:var(--cart-ink);
+    box-shadow:none;
+    transform:none;
+  }
+}
+.order-dialog .order-amount span{color:var(--cart-ink)}
+.order-dialog .order-line-links button{
+  color:var(--cart-muted);
+  text-decoration-color:var(--cart-line-strong);
+}
+@media(hover:hover) and (pointer:fine){
+  .order-dialog .order-line-links button:hover{
+    color:var(--cart-ink);
+    text-decoration-color:var(--cart-ink);
+  }
+}
+.order-dialog .order-notes-field{color:var(--cart-ink)}
+.order-dialog .order-notes-field textarea{
+  border:1px solid var(--cart-line-strong);
+  border-radius:8px;
+  background:var(--cart-surface);
+  color:var(--cart-body);
+}
+
+/* "Aggiungi dal banco" column (Proposta A surface + Proposta B segmented category tabs) */
+.order-dialog .order-menu{
+  background:var(--cart-soft);
+  border-left:1px solid var(--cart-line);
+  padding:20px 26px 24px;
+}
+.order-dialog .order-menu>h3{
+  font:600 23px/1.25 var(--cart-serif);
+  color:var(--cart-ink);
+}
+.order-dialog .order-menu>p{color:var(--cart-muted)}
+.order-dialog .order-categories{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:3px;
+  background:var(--cart-soft-strong);
+  border:1px solid var(--cart-line-strong);
+  border-radius:8px;
+  padding:3px;
+  margin-bottom:14px;
+}
+html.site-finish .order-dialog .order-categories button,
+html.site-finish[data-button-variant="fume-luce"] .order-dialog .order-categories button,
+.order-dialog .order-categories button{
+  min-height:40px;
+  padding:6px 5px;
+  border:1.5px solid transparent;
+  border-radius:6px;
+  background:transparent;
+  background-image:none;
+  box-shadow:none;
+  color:#5b5950;
+  font-size:11.5px;
+  line-height:1.2;
+  font-weight:600;
+  text-align:center;
+  overflow-wrap:break-word;
+  hyphens:auto;
+  transform:none;
+  transition:background-color 140ms ease,border-color 140ms ease,color 140ms ease;
+}
+html.site-finish .order-dialog .order-categories button[aria-pressed="true"],
+html.site-finish[data-button-variant="fume-luce"] .order-dialog .order-categories button[aria-pressed="true"],
+.order-dialog .order-categories button[aria-pressed="true"]{
+  background:var(--cart-surface);
+  background-image:none;
+  border-color:var(--cart-ink);
+  color:var(--cart-ink);
+  font-weight:700;
+  box-shadow:none;
+}
+@media(hover:hover) and (pointer:fine){
+  html.site-finish .order-dialog .order-categories button:hover:not([aria-pressed="true"]),
+  html.site-finish[data-button-variant="fume-luce"] .order-dialog .order-categories button:hover:not([aria-pressed="true"]),
+  .order-dialog .order-categories button:hover:not([aria-pressed="true"]){
+    background:rgba(255,255,255,.55);
+    color:var(--cart-ink);
+    box-shadow:none;
+    transform:none;
+  }
+  html.site-finish .order-dialog .order-categories button[aria-pressed="true"]:hover,
+  html.site-finish[data-button-variant="fume-luce"] .order-dialog .order-categories button[aria-pressed="true"]:hover{
+    background:var(--cart-surface);
+    box-shadow:none;
+    transform:none;
+  }
+}
+.order-dialog .order-product{border-bottom:1px solid var(--cart-line)}
+.order-dialog .order-product h3{
+  font:600 18px/1.25 var(--cart-serif);
+  color:var(--cart-ink);
+}
+.order-dialog .order-product-price{
+  color:var(--cart-green);
+  font-size:14px;
+  font-weight:700;
+}
+.order-dialog .order-product select{
+  border:1px solid var(--cart-line-strong);
+  border-radius:8px;
+  background:var(--cart-surface);
+  color:var(--cart-body);
+  min-height:40px;
+}
+html.site-finish .order-dialog .order-product-add,
+html.site-finish[data-button-variant="fume-luce"] .order-dialog .order-product-add,
+.order-dialog .order-product-add{
+  min-height:38px;
+  padding:6px 12px;
+  border:1px solid var(--cart-line-strong);
+  border-radius:8px;
+  background:var(--cart-surface);
+  background-image:none;
+  box-shadow:none;
+  color:var(--cart-ink);
+  font-size:12px;
+  font-weight:650;
+  transition:background-color 140ms ease,border-color 140ms ease,transform 140ms ease;
+}
+@media(hover:hover) and (pointer:fine){
+  html.site-finish .order-dialog .order-product-add:hover,
+  html.site-finish[data-button-variant="fume-luce"] .order-dialog .order-product-add:hover,
+  .order-dialog .order-product-add:hover{
+    background:var(--cart-hover);
+    border-color:#bdb6a8;
+    text-decoration:none;
+    box-shadow:none;
+    transform:none;
+  }
+}
+.order-dialog .order-menu-source{color:var(--cart-muted)}
+
+/* Footer (Proposta A) */
+.order-dialog .order-footer{
+  background:var(--cart-paper);
+  border-top:1px solid var(--cart-line);
+  padding:16px 26px;
+}
+.order-dialog .order-footer strong{
+  font:600 26px/1.1 var(--cart-serif);
+  font-variant-numeric:lining-nums tabular-nums;
+  color:var(--cart-green);
+}
+.order-dialog :is(.order-mobile-tabs button,.order-categories button,.order-product-add,#share-order,#order-pdf,.order-amount button) :is(.direction-light,.direction-ripple){
+  display:none!important;
+}
+html.site-finish .order-dialog #share-order,
+html.site-finish[data-button-variant="fume-luce"] .order-dialog #share-order,
+.order-dialog #share-order{
+  border:1px solid var(--cart-line-strong);
+  border-radius:8px;
+  background:var(--cart-surface);
+  background-image:none;
+  box-shadow:none;
+  color:var(--cart-ink);
+  min-height:44px;
+  padding:10px 14px;
+  font-size:13px;
+  font-weight:650;
+}
+@media(hover:hover) and (pointer:fine){
+  html.site-finish .order-dialog #share-order:hover:not(:disabled),
+  html.site-finish[data-button-variant="fume-luce"] .order-dialog #share-order:hover:not(:disabled),
+  .order-dialog #share-order:hover:not(:disabled){
+    background:var(--cart-soft);
+    border-color:#bdb6a8;
+    box-shadow:none;
+    transform:none;
+  }
+}
+html.site-finish .order-dialog #order-pdf,
+html.site-finish[data-button-variant="fume-luce"] .order-dialog #order-pdf,
+.order-dialog #order-pdf{
+  background:var(--cart-green);
+  background-image:none;
+  border:1px solid var(--cart-green);
+  border-radius:8px;
+  box-shadow:none;
+  color:#fff;
+  min-height:44px;
+  padding:10px 16px;
+  font-size:13px;
+  font-weight:650;
+  justify-content:center;
+}
+@media(hover:hover) and (pointer:fine){
+  html.site-finish .order-dialog #order-pdf:hover:not([aria-disabled="true"]),
+  html.site-finish[data-button-variant="fume-luce"] .order-dialog #order-pdf:hover:not([aria-disabled="true"]),
+  .order-dialog #order-pdf:hover:not([aria-disabled="true"]){
+    background:var(--cart-green-dark);
+    border-color:var(--cart-green-dark);
+    box-shadow:none;
+    transform:none;
+  }
+}
+.order-dialog .order-call{
+  color:var(--cart-body);
+  font-weight:600;
+}
+.order-dialog :is(.order-mobile-tabs button,.order-categories button,.order-product-add,#share-order,#order-pdf,.order-amount button,.close-dialog):focus-visible{
+  outline:2px solid var(--cart-ink);
+  outline-offset:2px;
+}
+.order-dialog .order-heading .close-dialog:focus:not(:focus-visible){
+  outline:none;
+}
+/* Mobile iframe dialog sits cleanly full-width without competing borders */
+@media(max-width:820px),(max-width:1100px) and (max-height:500px){
+  .order-dialog .order-heading .close-dialog:focus-visible{
+    outline:1.5px solid var(--cart-line-strong);
+    outline-offset:1px;
+  }
+}
+@media(min-width:821px){
+  .order-dialog .order-footer-actions{
+    display:grid;
+    grid-template-columns:auto auto;
+    align-items:center;
+    gap:6px 10px;
+  }
+  .order-dialog .order-footer-actions #order-pdf{
+    min-width:152px;
+  }
+  .order-dialog .order-footer .order-call{
+    grid-column:1 / -1;
+    justify-self:end;
+  }
+}
+
+/* Mobile responsive */
+@media(max-width:820px),(max-width:1100px) and (max-height:500px){
+  .order-dialog{border-radius:12px}
+  .order-dialog .order-heading{padding:14px 16px 12px}
+  .order-dialog .order-heading h2{font-size:25px}
+  .order-dialog .order-basket{padding:14px 16px 20px}
+  .order-dialog .order-menu{
+    border-left:0;
+    border-top:1px solid var(--cart-line);
+    padding:16px 16px 20px;
+  }
+  .order-dialog .order-footer{
+    gap:12px;
+    padding:12px 16px max(12px,env(safe-area-inset-bottom));
+  }
+  .order-dialog .order-footer strong{font-size:23px}
+  .order-dialog .order-footer-actions{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:6px;
+    flex:1;
+    min-width:0;
+    max-width:260px;
+    align-items:stretch;
+  }
+  .order-dialog .order-footer-actions #share-order,
+  .order-dialog .order-footer-actions #order-pdf{
+    min-width:0;
+    width:100%;
+    padding:8px 8px;
+    font-size:12px;
+    line-height:1.2;
+    min-height:44px;
+  }
+  .order-dialog .order-footer-actions .order-call{
+    grid-column:1 / -1;
+    min-height:36px;
+    display:grid;
+    place-items:center;
+  }
+}
+@media(max-width:359px){
+  .order-dialog .order-categories button{
+    font-size:10.5px;
+    padding:6px 3px;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .order-dialog :is(.order-mobile-tabs button,.order-categories button,.order-product-add,.close-dialog){
+    transition:none!important;
+  }
+}
