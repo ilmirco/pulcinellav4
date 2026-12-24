@@ -37,6 +37,19 @@
 
     document.body.classList.add('desktop-studio');
 
+    // Move long-format controls (#meter-split, #flavor-tabs) into the center column above the pizza
+    // so both side panels keep fixed full height and the narrower long pizza gets clean breathing room.
+    const pizzaPreview = $('.pizza-preview');
+    const meterSplit = $('#meter-split');
+    const flavorTabs = $('#flavor-tabs');
+    if (pizzaPreview && (meterSplit || flavorTabs) && !pizzaWorkspace.querySelector('.studio-long-controls')) {
+      const longControls = document.createElement('div');
+      longControls.className = 'studio-long-controls';
+      if (meterSplit) longControls.appendChild(meterSplit);
+      if (flavorTabs) longControls.appendChild(flavorTabs);
+      pizzaWorkspace.insertBefore(longControls, pizzaPreview);
+    }
+
     let sideWidth = (() => {
       const saved = Number(safeGet(WIDTH_STORE_KEY));
       const base = Number.isFinite(saved) && saved > 0 ? saved : computeDefaultSideWidth(window.innerWidth);

@@ -811,6 +811,125 @@
       "aliases": [
         "Peperoncino"
       ]
+    },
+    {
+      "id": "mayo",
+      "labels": {
+        "it": "Maionese",
+        "en": "Mayonnaise",
+        "fr": "Mayonnaise",
+        "de": "Mayonnaise",
+        "es": "Mayonesa",
+        "pt": "Maionese",
+        "zh": "蛋黄酱",
+        "sv": "Majonnäs",
+        "nl": "Mayonaise",
+        "ru": "Майонез"
+      },
+      "aliases": [
+        "maionese",
+        "mayo",
+        "mayonnaise",
+        "mayonesa",
+        "majonnas",
+        "майонез",
+        "蛋黄酱"
+      ]
+    },
+    {
+      "id": "lettuce",
+      "labels": {
+        "it": "Insalata",
+        "en": "Lettuce",
+        "fr": "Salade",
+        "de": "Salat",
+        "es": "Ensalada",
+        "pt": "Salada",
+        "zh": "沙拉",
+        "sv": "Sallad",
+        "nl": "Salade",
+        "ru": "Салат"
+      },
+      "aliases": [
+        "insalata",
+        "lattuga",
+        "lettuce",
+        "salad",
+        "salade",
+        "salat",
+        "ensalada",
+        "salada",
+        "sallad",
+        "салат",
+        "沙拉"
+      ]
+    },
+    {
+      "id": "kebab",
+      "labels": {
+        "it": "Kebab",
+        "en": "Kebab meat",
+        "fr": "Kebab",
+        "de": "Kebab-Fleisch",
+        "es": "Kebab",
+        "pt": "Kebab",
+        "zh": "烤肉",
+        "sv": "Kebab",
+        "nl": "Kebab",
+        "ru": "Кебаб"
+      },
+      "aliases": [
+        "kebab",
+        "doner",
+        "döner",
+        "puccia kebab",
+        "кебаб",
+        "烤肉"
+      ]
+    },
+    {
+      "id": "ketchup",
+      "labels": {
+        "it": "Ketchup",
+        "en": "Ketchup",
+        "fr": "Ketchup",
+        "de": "Ketchup",
+        "es": "Ketchup",
+        "pt": "Ketchup",
+        "zh": "番茄酱",
+        "sv": "Ketchup",
+        "nl": "Ketchup",
+        "ru": "Кетчуп"
+      },
+      "aliases": [
+        "ketchup",
+        "кетчуп",
+        "番茄酱"
+      ]
+    },
+    {
+      "id": "nutella",
+      "labels": {
+        "it": "Nutella",
+        "en": "Nutella",
+        "fr": "Nutella",
+        "de": "Nutella",
+        "es": "Nutella",
+        "pt": "Nutella",
+        "zh": "榛子酱(Nutella)",
+        "sv": "Nutella",
+        "nl": "Nutella",
+        "ru": "Нутелла"
+      },
+      "aliases": [
+        "nutella",
+        "cioccolato",
+        "dolce",
+        "nocciole",
+        "chocolate",
+        "нутелла",
+        "榛子酱"
+      ]
     }
   ],
   "pizzas": [
@@ -1866,6 +1985,558 @@
         "provola",
         "gorgonzola"
       ]
+    }
+  ],
+  "menuItems": [
+    {
+      "id": "metro-margherita-half",
+      "key": "metro_m_half",
+      "category": "metro",
+      "name": "1/2 Metro Margherita",
+      "names": {
+        "it": "1/2 Metro Margherita",
+        "en": "1/2 Meter Margherita",
+        "fr": "1/2 Mètre Margherita",
+        "de": "1/2 Meter Margherita",
+        "es": "1/2 Metro Margherita",
+        "pt": "1/2 Metro Margherita",
+        "zh": "半米 玛格丽特",
+        "sv": "1/2 Meter Margherita",
+        "nl": "1/2 Meter Margherita",
+        "ru": "1/2 Метра Маргарита"
+      },
+      "aliases": [
+        "pizze al metro",
+        "pizza al metro",
+        "al metro",
+        "metro",
+        "mezzo metro",
+        "half meter",
+        "margherita"
+      ],
+      "price": 1300,
+      "ingredients": [
+        "tomato",
+        "fior"
+      ]
+    },
+    {
+      "id": "metro-margherita-full",
+      "key": "metro_m_full",
+      "category": "metro",
+      "name": "1 Metro Margherita",
+      "names": {
+        "it": "1 Metro Margherita",
+        "en": "1 Meter Margherita",
+        "fr": "1 Mètre Margherita",
+        "de": "1 Meter Margherita",
+        "es": "1 Metro Margherita",
+        "pt": "1 Metro Margherita",
+        "zh": "一米 玛格丽特",
+        "sv": "1 Meter Margherita",
+        "nl": "1 Meter Margherita",
+        "ru": "1 Метр Маргарита"
+      },
+      "aliases": [
+        "pizze al metro",
+        "pizza al metro",
+        "al metro",
+        "metro",
+        "un metro",
+        "one meter",
+        "margherita"
+      ],
+      "price": 2500,
+      "ingredients": [
+        "tomato",
+        "fior"
+      ]
+    },
+    {
+      "id": "metro-mista-half",
+      "key": "metro_mix_half",
+      "category": "metro",
+      "name": "1/2 Metro Mista",
+      "names": {
+        "it": "1/2 Metro Mista",
+        "en": "1/2 Meter Mixed",
+        "fr": "1/2 Mètre Mixte",
+        "de": "1/2 Meter Gemischt",
+        "es": "1/2 Metro Mixta",
+        "pt": "1/2 Metro Mista",
+        "zh": "半米 混合口味",
+        "sv": "1/2 Meter Mixad",
+        "nl": "1/2 Meter Gemengd",
+        "ru": "1/2 Метра Ассорти"
+      },
+      "aliases": [
+        "pizze al metro",
+        "pizza al metro",
+        "al metro",
+        "metro",
+        "mezzo metro",
+        "due gusti",
+        "two flavors",
+        "mista"
+      ],
+      "price": 1700,
+      "ingredients": []
+    },
+    {
+      "id": "metro-mista-full",
+      "key": "metro_mix_full",
+      "category": "metro",
+      "name": "1 Metro Mista",
+      "names": {
+        "it": "1 Metro Mista",
+        "en": "1 Meter Mixed",
+        "fr": "1 Mètre Mixte",
+        "de": "1 Meter Gemischt",
+        "es": "1 Metro Mixta",
+        "pt": "1 Metro Mista",
+        "zh": "一米 混合口味",
+        "sv": "1 Meter Mixad",
+        "nl": "1 Meter Gemengd",
+        "ru": "1 Метр Ассорти"
+      },
+      "aliases": [
+        "pizze al metro",
+        "pizza al metro",
+        "al metro",
+        "metro",
+        "un metro",
+        "tre gusti",
+        "three flavors",
+        "mista"
+      ],
+      "price": 3200,
+      "ingredients": []
+    },
+    {
+      "id": "focaccia-classica",
+      "key": "focacce_1_desc",
+      "category": "focaccia",
+      "name": "Focaccia Classica",
+      "names": {
+        "it": "Focaccia Classica",
+        "en": "Focaccia Classic",
+        "fr": "Focaccia Classique",
+        "de": "Focaccia Klassisch",
+        "es": "Focaccia Clásica",
+        "pt": "Focaccia Clássica",
+        "zh": "佛卡夏 Classica",
+        "sv": "Focaccia Classica",
+        "nl": "Focaccia Classica",
+        "ru": "Фокачча Classica"
+      },
+      "aliases": [
+        "focaccia",
+        "focacce",
+        "classica",
+        "classic",
+        "classique",
+        "klassisch",
+        "focaccia classica"
+      ],
+      "price": 750,
+      "ingredients": [
+        "prosciutto",
+        "grana",
+        "rocket",
+        "mayo",
+        "cherry",
+        "fior"
+      ]
+    },
+    {
+      "id": "focaccia-moderna",
+      "key": "focacce_2_desc",
+      "category": "focaccia",
+      "name": "Focaccia Moderna",
+      "names": {
+        "it": "Focaccia Moderna",
+        "en": "Focaccia Modern",
+        "fr": "Focaccia Moderne",
+        "de": "Focaccia Modern",
+        "es": "Focaccia Moderna",
+        "pt": "Focaccia Moderna",
+        "zh": "佛卡夏 Moderna",
+        "sv": "Focaccia Moderna",
+        "nl": "Focaccia Moderna",
+        "ru": "Фокачча Moderna"
+      },
+      "aliases": [
+        "focaccia",
+        "focacce",
+        "moderna",
+        "modern",
+        "moderne",
+        "focaccia moderna"
+      ],
+      "price": 750,
+      "ingredients": [
+        "tuna",
+        "cherry",
+        "rocket",
+        "mayo",
+        "lettuce",
+        "fior"
+      ]
+    },
+    {
+      "id": "focaccia-salentina",
+      "key": "focacce_3_desc",
+      "category": "focaccia",
+      "name": "Focaccia Salentina",
+      "names": {
+        "it": "Focaccia Salentina",
+        "en": "Focaccia Salentina",
+        "fr": "Focaccia Salentina",
+        "de": "Focaccia Salentina",
+        "es": "Focaccia Salentina",
+        "pt": "Focaccia Salentina",
+        "zh": "佛卡夏 Salentina",
+        "sv": "Focaccia Salentina",
+        "nl": "Focaccia Salentina",
+        "ru": "Фокачча Salentina"
+      },
+      "aliases": [
+        "focaccia",
+        "focacce",
+        "salentina",
+        "focaccia salentina"
+      ],
+      "price": 750,
+      "ingredients": [
+        "salami",
+        "lettuce",
+        "mayo",
+        "cherry",
+        "fior"
+      ]
+    },
+    {
+      "id": "focaccia-puccia-kebab",
+      "key": "focacce_4_desc",
+      "category": "focaccia",
+      "name": "Puccia Kebab",
+      "names": {
+        "it": "Puccia Kebab",
+        "en": "Kebab Puccia",
+        "fr": "Puccia Kebab",
+        "de": "Puccia Kebab",
+        "es": "Puccia Kebab",
+        "pt": "Puccia Kebab",
+        "zh": "Puccia Kebab",
+        "sv": "Puccia Kebab",
+        "nl": "Puccia Kebab",
+        "ru": "Puccia Kebab"
+      },
+      "aliases": [
+        "focaccia",
+        "focacce",
+        "puccia",
+        "puccia kebab",
+        "focaccia puccia kebab",
+        "focaccia kebab",
+        "kebab"
+      ],
+      "price": 850,
+      "ingredients": [
+        "fries",
+        "tropea",
+        "kebab",
+        "lettuce",
+        "rocket",
+        "mayo",
+        "ketchup"
+      ]
+    },
+    {
+      "id": "extra-half",
+      "key": "extra_half",
+      "category": "extra",
+      "name": "Mezza Pizza",
+      "names": {
+        "it": "Mezza Pizza",
+        "en": "Half Pizza",
+        "fr": "Demi-Pizza",
+        "de": "Halbe Pizza",
+        "es": "Media Pizza",
+        "pt": "Meia Pizza",
+        "zh": "半份比萨",
+        "sv": "Halv Pizza",
+        "nl": "Halve Pizza",
+        "ru": "Половина Пиццы"
+      },
+      "aliases": [
+        "mezza",
+        "mezza pizza",
+        "half pizza",
+        "extra",
+        "sfizi"
+      ],
+      "price": 250,
+      "ingredients": []
+    },
+    {
+      "id": "extra-calzone",
+      "key": "extra_calzone",
+      "category": "extra",
+      "name": "Calzone Medio",
+      "names": {
+        "it": "Calzone Medio",
+        "en": "Medium Calzone",
+        "fr": "Calzone Moyen",
+        "de": "Mittlere Calzone",
+        "es": "Calzone Mediano",
+        "pt": "Calzone Médio",
+        "zh": "中号披萨饺(Calzone)",
+        "sv": "Mellan Calzone",
+        "nl": "Middelgrote Calzone",
+        "ru": "Средний Кальцоне"
+      },
+      "aliases": [
+        "calzone",
+        "calzone medio",
+        "extra",
+        "sfizi"
+      ],
+      "price": 250,
+      "ingredients": []
+    },
+    {
+      "id": "extra-pittule",
+      "key": "extra_pittule",
+      "category": "extra",
+      "name": "Pittule Naturali / con Nutella",
+      "names": {
+        "it": "Pittule Naturali / con Nutella",
+        "en": "Natural Pittule / with Nutella",
+        "fr": "Pittule Nature / avec Nutella",
+        "de": "Pittule Natur / mit Nutella",
+        "es": "Pittule Naturales / con Nutella",
+        "pt": "Pittule Naturais / com Nutella",
+        "zh": "原味炸面球(Pittule) / 配榛子酱",
+        "sv": "Naturliga Pittule / med Nutella",
+        "nl": "Natuurlijke Pittule / met Nutella",
+        "ru": "Обычные Питтуле / с Нутеллой"
+      },
+      "aliases": [
+        "pittule",
+        "pittule naturali",
+        "pettole",
+        "nutella",
+        "dolce",
+        "cioccolato",
+        "fritti",
+        "extra",
+        "sfizi"
+      ],
+      "price": null,
+      "priceLabel": "€ 4,00 / € 5,00",
+      "ingredients": [
+        "nutella"
+      ]
+    },
+    {
+      "id": "extra-fries",
+      "key": "extra_fries",
+      "category": "extra",
+      "name": "Patatine Fritte",
+      "names": {
+        "it": "Patatine Fritte",
+        "en": "French Fries",
+        "fr": "Frites",
+        "de": "Pommes Frites",
+        "es": "Patatas Fritas",
+        "pt": "Batatas Fritas",
+        "zh": "炸薯条",
+        "sv": "Pommes Frites",
+        "nl": "Frietjes",
+        "ru": "Картофель Фри"
+      },
+      "aliases": [
+        "patatine",
+        "patatine fritte",
+        "patate fritte",
+        "patate",
+        "chips",
+        "fries",
+        "frites",
+        "pommes",
+        "extra",
+        "sfizi"
+      ],
+      "price": null,
+      "priceLabel": "€ 4,00 – € 6,00",
+      "ingredients": [
+        "fries"
+      ]
+    },
+    {
+      "id": "rosticceria-calzoncini",
+      "selector": "#rosticceria",
+      "category": "rosticceria",
+      "name": "Calzoncini",
+      "names": {
+        "it": "Calzoncini",
+        "en": "Mini Calzones",
+        "fr": "Mini Calzones",
+        "de": "Mini-Calzone",
+        "es": "Mini Calzones",
+        "pt": "Mini Calzones",
+        "zh": "迷你披萨饺",
+        "sv": "Mini-Calzone",
+        "nl": "Mini Calzones",
+        "ru": "Мини-кальцоне"
+      },
+      "aliases": [
+        "rosticceria",
+        "rosticeria",
+        "rotisserie",
+        "snacks",
+        "fritti",
+        "calzoncini",
+        "calzone",
+        "mini calzones",
+        "panzerotti"
+      ],
+      "price": 500,
+      "priceLabel": "€ 5,00",
+      "ingredients": []
+    },
+    {
+      "id": "rosticceria-chele",
+      "selector": "#rosticceria",
+      "category": "rosticceria",
+      "name": "Chele di Granchio",
+      "names": {
+        "it": "Chele di Granchio",
+        "en": "Crab Claws",
+        "fr": "Pinces de crabe",
+        "de": "Krabbenscheren",
+        "es": "Pinzas de Cangrejo",
+        "pt": "Garras de Caranguejo",
+        "zh": "蟹钳",
+        "sv": "Krabbklor",
+        "nl": "Krabscharen",
+        "ru": "Крабовые клешни"
+      },
+      "aliases": [
+        "rosticceria",
+        "rosticeria",
+        "rotisserie",
+        "snacks",
+        "fritti",
+        "chele",
+        "granchio",
+        "chele di granchio",
+        "crab"
+      ],
+      "price": 500,
+      "priceLabel": "€ 5,00",
+      "ingredients": []
+    },
+    {
+      "id": "rosticceria-crocchette",
+      "selector": "#rosticceria",
+      "category": "rosticceria",
+      "name": "Crocchette di patate",
+      "names": {
+        "it": "Crocchette di patate",
+        "en": "Potato Croquettes",
+        "fr": "Croquettes de pommes de terre",
+        "de": "Kartoffelkroketten",
+        "es": "Croquetas de papa",
+        "pt": "Croquetes de batata",
+        "zh": "炸土豆丸子",
+        "sv": "Potatiskroketter",
+        "nl": "Aardappelkroketten",
+        "ru": "Картофельные крокеты"
+      },
+      "aliases": [
+        "rosticceria",
+        "rosticeria",
+        "rotisserie",
+        "snacks",
+        "fritti",
+        "crocchette",
+        "crocchette di patate",
+        "patate",
+        "croquettes",
+        "potato"
+      ],
+      "price": 500,
+      "priceLabel": "€ 5,00",
+      "ingredients": []
+    },
+    {
+      "id": "rosticceria-olive",
+      "selector": "#rosticceria",
+      "category": "rosticceria",
+      "name": "Olive ascolane",
+      "names": {
+        "it": "Olive ascolane",
+        "en": "Ascolana Olives",
+        "fr": "Olives Ascolana",
+        "de": "Ascolana Oliven",
+        "es": "Aceitunas Ascolanas",
+        "pt": "Azeitonas Ascolanas",
+        "zh": "阿斯科利炸橄榄",
+        "sv": "Ascolana-oliver",
+        "nl": "Ascolana olijven",
+        "ru": "Оливки Асколана"
+      },
+      "aliases": [
+        "rosticceria",
+        "rosticeria",
+        "rotisserie",
+        "snacks",
+        "fritti",
+        "olive",
+        "ascolane",
+        "olive ascolane",
+        "olives"
+      ],
+      "price": 500,
+      "priceLabel": "€ 5,00",
+      "ingredients": [
+        "olive"
+      ]
+    },
+    {
+      "id": "rosticceria-arancini",
+      "selector": "#rosticceria",
+      "category": "rosticceria",
+      "name": "Arancini di Riso",
+      "names": {
+        "it": "Arancini di Riso",
+        "en": "Rice Arancini",
+        "fr": "Arancini de Riz",
+        "de": "Reis-Arancini",
+        "es": "Bolas de Arroz",
+        "pt": "Bolinhos de Arroz",
+        "zh": "炸饭团",
+        "sv": "Riskroketter",
+        "nl": "Rijstballetjes",
+        "ru": "Рисовые шарики"
+      },
+      "aliases": [
+        "rosticceria",
+        "rosticeria",
+        "rotisserie",
+        "snacks",
+        "fritti",
+        "arancini",
+        "arancino",
+        "riso",
+        "arancini di riso",
+        "rice"
+      ],
+      "price": 500,
+      "priceLabel": "€ 5,00",
+      "ingredients": []
     }
   ]
 };

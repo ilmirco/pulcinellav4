@@ -49,16 +49,94 @@
     box-sizing: border-box;
   }
 
-  /* Keep online .format-picker buttons 100% unchanged; only tighten outer margin */
+  /* Format picker buttons: larger, clearer sublabels */
   body.desktop-studio .composer-toolbar {
     margin-bottom: 10px;
     flex-shrink: 0;
   }
 
-  body.desktop-studio #meter-split {
+  body.desktop-studio .format-picker button {
+    min-height: 66px;
+    padding: 10px 14px;
+    border-radius: 12px;
+  }
+
+  body.desktop-studio .format-picker strong {
+    font-size: 20px;
+    line-height: 1.2;
+  }
+
+  body.desktop-studio .format-picker span {
+    font-size: 13.5px;
+    line-height: 1.35;
+    color: #57554d;
+    margin-top: 3px;
+  }
+
+  /* Long-format controls repositioned inside center column above the pizza */
+  body.desktop-studio .studio-long-controls {
+    width: min(96%, 680px);
+    margin: 2px auto 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
     flex-shrink: 0;
-    margin: 0 auto 8px;
-    padding: 6px 10px;
+  }
+
+  body.desktop-studio .studio-long-controls:not(:has(> :not([hidden]))) {
+    display: none;
+  }
+
+  body.desktop-studio #meter-split {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    flex-shrink: 0;
+  }
+
+  body.desktop-studio #meter-split legend {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #57554d;
+    margin: 0 0 7px;
+    text-align: center;
+    width: 100%;
+  }
+
+  body.desktop-studio #meter-split > div {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  body.desktop-studio #meter-split button {
+    min-height: 66px;
+    padding: 11px 16px;
+    border-radius: 12px;
+    border: 1px solid #dedad1;
+    background: rgba(255, 255, 255, 0.78);
+    font-size: 15.5px;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--ink);
+    text-align: left;
+  }
+
+  body.desktop-studio #meter-split button span {
+    display: block;
+    font-size: 13px;
+    font-weight: 400;
+    color: #57554d;
+    margin-top: 3px;
+    line-height: 1.3;
+  }
+
+  body.desktop-studio #meter-split button[aria-pressed="true"] {
+    background: var(--studio-white);
+    border-color: #111111;
+    box-shadow: inset 0 0 0 1px #111111, 0 4px 12px rgba(24, 22, 18, 0.06);
   }
 
   /* Symmetrical 3-column Atelier grid: pizza stays dead-center */
@@ -282,9 +360,62 @@
     container-type: size;
   }
 
-  body.desktop-studio .flavor-tabs {
-    margin-bottom: 6px;
+  body.desktop-studio #flavor-tabs {
+    width: 100%;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 10px;
+    margin: 0;
     flex-shrink: 0;
+  }
+
+  body.desktop-studio #flavor-tabs button {
+    min-height: 64px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    border: 1px solid #dedad1;
+    background: rgba(255, 255, 255, 0.78);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+  }
+
+  body.desktop-studio #flavor-tabs span {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #57554d;
+    line-height: 1.2;
+  }
+
+  body.desktop-studio #flavor-tabs strong {
+    font-size: 15.5px;
+    font-weight: 700;
+    color: #111111;
+    line-height: 1.25;
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  body.desktop-studio #flavor-tabs button[aria-pressed="true"] {
+    background: var(--studio-white);
+    border-color: #111111;
+    box-shadow: inset 0 -3px 0 #111111, 0 4px 12px rgba(24, 22, 18, 0.06);
+  }
+
+  body.desktop-studio #flavor-tabs button[aria-pressed="true"] span {
+    color: #111111;
+  }
+
+  body.desktop-studio .pizza-instructions {
+    font-size: 13.5px;
+    color: #57554d;
+    margin: 10px 0 4px;
   }
 
   body.desktop-studio .pizza-stage {
@@ -444,7 +575,7 @@
 
   body.desktop-studio .recipe .recipe-caption #recipe-title {
     display: block;
-    font: 700 28px/1.15 var(--sans);
+    font: 700 29px/1.15 var(--sans);
     letter-spacing: -0.035em;
     color: var(--ink);
     margin: 0 0 4px;
@@ -452,13 +583,48 @@
   }
 
   body.desktop-studio .recipe .recipe-caption #ingredient-count {
-    font-size: 12px;
-    color: var(--muted);
+    font-size: 14px;
+    color: #57554d;
+  }
+
+  body.desktop-studio #all-flavors {
+    gap: 5px;
+    margin: 8px 0 10px;
+  }
+
+  body.desktop-studio #all-flavors button {
+    min-height: 38px;
+    padding: 6px 12px;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    align-items: baseline;
+    gap: 10px;
+  }
+
+  body.desktop-studio #all-flavors span {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #57554d;
+  }
+
+  body.desktop-studio #all-flavors strong {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  body.desktop-studio #all-flavors button[aria-pressed="true"] {
+    background: var(--studio-paper);
+    border-color: #111111;
+  }
+
+  body.desktop-studio #all-flavors button[aria-pressed="true"] span {
+    color: #111111;
   }
 
   body.desktop-studio .recipe-items {
     flex: 1 1 auto;
-    min-height: 144px;
+    min-height: 168px;
     max-height: none !important;
     overflow-y: auto;
     padding-right: 4px;
@@ -469,10 +635,10 @@
 
   body.desktop-studio .recipe-row {
     display: grid;
-    grid-template-columns: 34px minmax(0, 1fr) auto;
+    grid-template-columns: 38px minmax(0, 1fr) auto;
     gap: 10px;
     align-items: center;
-    min-height: 46px;
+    min-height: 50px;
     padding: 6px 0;
     border-bottom: 1px solid var(--line);
   }
@@ -482,8 +648,8 @@
   }
 
   .recipe-row-thumb {
-    width: 34px;
-    height: 34px;
+    width: 38px;
+    height: 38px;
     border-radius: 8px;
     background: var(--studio-paper);
     border: 1px solid #e9e6de;
@@ -499,8 +665,8 @@
 
   body.desktop-studio .recipe-row strong {
     font-family: var(--sans);
-    font-size: 13px;
-    font-weight: 500;
+    font-size: 15px;
+    font-weight: 600;
     line-height: 1.3;
     color: var(--ink);
     display: block;
@@ -508,61 +674,81 @@
 
   body.desktop-studio .recipe-row small {
     font-family: var(--sans);
-    font-size: 11px;
-    color: var(--muted);
+    font-size: 13px;
+    color: #57554d;
     display: block;
-    margin-top: 1px;
+    margin-top: 2px;
   }
 
   body.desktop-studio .recipe-row .recipe-quantity {
     display: flex;
     align-items: center;
-    gap: 5px;
+    gap: 6px;
     flex-shrink: 0;
   }
 
   body.desktop-studio .recipe-row .quantity-button {
-    width: 26px;
-    height: 26px;
+    width: 28px;
+    height: 28px;
     border-radius: 50%;
     border: 1px solid #dedad0;
     background: var(--studio-white);
-    font-size: 15px;
+    font-size: 16px;
     line-height: 1;
     display: grid;
     place-items: center;
   }
 
   body.desktop-studio .recipe-row .quantity-value {
-    font-size: 12px;
-    min-width: 18px;
+    font-size: 14px;
+    min-width: 20px;
     text-align: center;
     color: var(--green);
     font-weight: 700;
     font-variant-numeric: tabular-nums;
   }
 
+  body.desktop-studio .recipe-variations .variations-label,
+  body.desktop-studio .recipe-variations .variation-chips li {
+    font-size: 13px;
+  }
+
+  body.desktop-studio .empty-recipe {
+    font-size: 14.5px;
+    line-height: 1.5;
+  }
+
+  body.desktop-studio .format-warning {
+    font-size: 13.5px;
+  }
+
   body.desktop-studio .recipe-total {
-    padding: 10px 0 8px;
+    padding: 12px 0 10px;
     flex-shrink: 0;
   }
 
+  body.desktop-studio .recipe-total span {
+    font-size: 13.5px;
+    font-weight: 500;
+    color: #57554d;
+  }
+
   body.desktop-studio .recipe-total strong {
-    font: 700 23px/1.2 var(--sans);
+    font: 700 26px/1.2 var(--sans);
     color: var(--ink);
     white-space: nowrap;
   }
 
   body.desktop-studio .recipe-total strong.custom {
     font-family: var(--sans);
-    font-size: 15px;
+    font-size: 17px;
     font-weight: 700;
   }
 
   body.desktop-studio .recipe-total p {
-    font-size: 10px;
+    font-size: 13px;
     line-height: 1.45;
-    color: var(--muted);
+    color: #57554d;
     margin: 5px 0 0;
   }
 
@@ -572,8 +758,13 @@
   }
 
   body.desktop-studio .pizza-note summary {
-    font-size: 13px;
+    font-size: 15px;
     font-weight: 600;
+  }
+
+  body.desktop-studio .pizza-note summary span {
+    font-size: 13px;
+    color: #57554d;
   }
 
   body.desktop-studio .pizza-options {
@@ -581,8 +772,43 @@
     margin-bottom: 8px;
   }
 
+  body.desktop-studio .pizza-options legend {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #57554d;
+  }
+
+  body.desktop-studio .pizza-options label {
+    font-size: 14.5px;
+    min-height: 46px;
+    gap: 2px 8px;
+  }
+
+  body.desktop-studio .pizza-options label span {
+    font-size: 13px;
+    color: #57554d;
+  }
+
+  body.desktop-studio .pizza-options p,
+  body.desktop-studio #lactose-free-tariff,
+  body.desktop-studio #diet-surcharge {
+    font-size: 13px;
+    line-height: 1.45;
+  }
+
+  body.desktop-studio #lactose-free-long legend {
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  body.desktop-studio .pizza-options label .diet-taste-name {
+    font-size: 14px;
+  }
+
   body.desktop-studio .recipe .primary-button {
-    min-height: 44px;
+    min-height: 46px;
+    font-size: 15px;
+    font-weight: 650;
     border-radius: 12px;
     flex-shrink: 0;
   }
@@ -597,15 +823,20 @@
   }
 
   body.desktop-studio .recipe-secondary-actions button {
-    min-height: 40px;
-    padding: 6px 8px;
-    font-size: 12px;
+    min-height: 42px;
+    padding: 6px 10px;
+    font-size: 14px;
   }
 
   body.desktop-studio .recipe .call-order {
     flex-shrink: 0;
     margin-top: 6px;
-    font-size: 12px;
+    font-size: 14px;
+  }
+
+  body.desktop-studio .editing-order-note,
+  body.desktop-studio .cancel-order-edit {
+    font-size: 13.5px;
   }
 
   @media (hover: hover) and (pointer: fine) {
