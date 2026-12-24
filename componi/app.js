@@ -20,7 +20,7 @@
   function loadImage(file,priority='auto'){
     if(atlasImages.has(file)){const image=atlasImages.get(file);atlasImages.delete(file);atlasImages.set(file,image);return Promise.resolve(image);}
     if(assets[file])return Promise.resolve(assets[file]);if(pendingAssets.has(file))return pendingAssets.get(file);
-    const promise=(async()=>{const image=new Image();image.fetchPriority=priority==='low'?'low':'auto';image.src=assetURL(file);await image.decode();if(atlasFiles.has(file)){atlasImages.set(file,image);while(atlasImages.size>3)atlasImages.delete(atlasImages.keys().next().value);return image;}assets[file]=P.baseAssets.slice(1).flat().includes(file)&&file!==P.baseAssets[1][1]?toneBase(image):image;return assets[file];})().finally(()=>pendingAssets.delete(file));
+    const promise=(async()=>{const image=new Image();image.fetchPriority=priority==='low'?'low':'auto';image.src=assetURL(file);await image.decode();if(atlasFiles.has(file)){atlasImages.set(file,image);while(atlasImages.size>10)atlasImages.delete(atlasImages.keys().next().value);return image;}assets[file]=P.baseAssets.slice(1).flat().includes(file)&&file!==P.baseAssets[1][1]?toneBase(image):image;return assets[file];})().finally(()=>pendingAssets.delete(file));
     pendingAssets.set(file,promise);return promise;
   }
   function ensureDesignAssets(snapshot){return Promise.all([...Q.photoFiles(snapshot).map(file=>loadImage(file)),...T.ingredients(snapshot).map(prepareIngredient),...(T.garnish(snapshot)?[prepareGarnish()]:[])]);}
@@ -236,8 +236,10 @@
   function render(){renderSections();renderPantry();renderRecipe();syncControls();if(ready&&!studioMode)renderPreview();}
   function focusComposer(panel='ingredients'){if(mobileUI?.matches){mobileUI.setPanel(panel,{focus:true});return;}requestAnimationFrame(()=>{const field=panel==='recipe'?$('#recipe-title'):$('#pizza-picker-open');field.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'center'});field.focus({preventScroll:true});});}
   function trimSprite(image,cell,crumbs=false){
-    const tile=document.createElement('canvas'),w=Math.floor(image.naturalWidth/4),h=Math.floor(image.naturalHeight/4);tile.width=w;tile.height=h;
-    const ctx=tile.getContext('2d',{willReadFrequently:true});ctx.drawImage(image,(cell%4)*w,Math.floor(cell/4)*h,w,h,0,0,w,h);
+    const sw=Math.floor(image.naturalWidth/4),sh=Math.floor(image.naturalHeight/4);
+    const scale=studioMode?Math.min(1,192/Math.max(sw,sh,1)):1;
+    const tile=document.createElement('canvas'),w=Math.max(1,Math.round(sw*scale)),h=Math.max(1,Math.round(sh*scale));tile.width=w;tile.height=h;
+    const ctx=tile.getContext('2d',{willReadFrequently:true});ctx.drawImage(image,(cell%4)*sw,Math.floor(cell/4)*sh,sw,sh,0,0,w,h);
     const data=ctx.getImageData(0,0,w,h),pixels=M.cleanAlpha(data.data,w,h,crumbs);ctx.putImageData(data,0,0);let x0=w,y0=h,x1=0,y1=0;
     for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(pixels[(y*w+x)*4+3]>20){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);}
     if(x0>x1||y0>y1){const empty=document.createElement('canvas');empty.width=empty.height=1;return empty;}
@@ -273,7 +275,8 @@
     c.width=source.width+pad*2;c.height=source.height+pad*2;
     const ctx=c.getContext('2d');ctx.filter=`brightness(${v.exposure})`;
     // Fine scan strips bend the silhouette without stretching a narrow ingredient into a broad sheet.
-    for(let y=0;y<source.height;y+=2){const h=Math.min(2,source.height-y),row=M.rowWarp(y/source.height,source.width,v),w=source.width*row.scale*v.stretch;
+    const step=studioMode?3:2;
+    for(let y=0;y<source.height;y+=step){const h=Math.min(step,source.height-y),row=M.rowWarp(y/source.height,source.width,v),w=source.width*row.scale*v.stretch;
       ctx.drawImage(source,0,y,source.width,h,pad+(source.width-w)/2+row.offset,pad+y,w,h);
     }
     return c;
@@ -468,8 +471,17 @@
       const result={url,name:Q.sectionName(snapshot),title:Q.title(snapshot),parts:Q.sections(snapshot).map((part,n)=>({name:Q.sectionName(snapshot,n),label:Q.partLabel(snapshot,n),servings:{...part}})),aspect,price:quote.total===null?'Da confermare':P.money(quote.total),total:quote.total,valid:validation.valid,message:validation.message};
       studioPreviewCache.set(key,result);
       while(studioPreviewCache.size>10){const oldest=studioPreviewCache.keys().next().value;revokeLater(studioPreviewCache.get(oldest).url);studioPreviewCache.delete(oldest);}
-      if(!studioAtlasWarmed){studioAtlasWarmed=true;const popular=Object.values(M.atlases).filter(f=>!atlasImages.has(f)&&!assets[f]);if(popular.length)baseWarmup.warm(popular);}
+      if(!studioAtlasWarmed){
+        studioAtlasWarmed=true;
+        const popular=Object.values(M.atlases).filter(f=>!atlasImages.has(f)&&!assets[f]);
+        if(popular.length)baseWarmup.warm(popular);
+        const warmCheese=()=>{try{const safe=Q.current(snapshot),bi=roundSurface(safe);if(bi&&P.visualFior(safe))cheeseSurface(P.baseFor(safe),bi);}catch{}};
+        if(window.requestIdleCallback)window.requestIdleCallback(warmCheese,{timeout:1000});else setTimeout(warmCheese,120);
+      }
       return result;
+    },
+    async prewarm(raw,{carton=false,width=800}={}){
+      try{await this.previewDesign(raw,{carton,width});}catch{}
     },
     async preview(servings,format='round'){await assetsReady;let snapshot=Q.create(servings);const name=Q.title(snapshot);if(format!=='round'&&Object.hasOwn(Q.formats,format)){snapshot=Q.setFormat(snapshot,format);snapshot.drafts[format]=snapshot.drafts[format].map(()=>({...servings}));snapshot.recipes[format]=snapshot.drafts[format].map(()=>P.match(servings)?.id||null);}await ensureDesignAssets(snapshot);const target=document.createElement('canvas');target.width=900;target.height=Math.round(900/Q.geometry(snapshot.format).aspect);drawDesign(target,snapshot);const price=Q.quote(snapshot).total;return{url:target.toDataURL('image/webp',.94),name,aspect:Q.geometry(snapshot.format).aspect,price:price===null?'Da definire':P.money(price)};}
   };
