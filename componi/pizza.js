@@ -113,9 +113,11 @@
     return safe;
   }
   function change(raw,id,delta){
-    const result=normalize(raw);if(!byId[id] || !Number.isFinite(delta))return result;
-    const n=Math.max(0,Math.min(MAX_SERVINGS,(result[id]||0)+Math.trunc(delta)));
-    if(n)result[id]=n;else delete result[id];return result;
+    const prev=normalize(raw),result={...prev};if(!byId[id] || !Number.isFinite(delta))return result;
+    const before=prev[id]||0,n=Math.max(0,Math.min(MAX_SERVINGS,before+Math.trunc(delta)));
+    if(n)result[id]=n;else delete result[id];
+    if(n>before&&!['tomato','fior','olive'].includes(id)&&match(prev)?.id==='margherita')delete result.olive;
+    return result;
   }
   // White pizzas use the richer photo base; recipe quantities and supplements stay separate.
   function visualFior(raw){const s=normalize(raw);return !s.tomato&&(s.fior||s.bufala)?2:s.fior||0;}

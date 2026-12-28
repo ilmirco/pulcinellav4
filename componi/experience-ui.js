@@ -1,6 +1,6 @@
 (function(root){
   'use strict';
-  function create({getComposition,getOrder,isReady,restore,startNewPizza,openOrder,renderThumbnail,makePizzaFile,makeOrderFile,announce,orderShareAsImage=false}){
+  function create({getComposition,getOrder,isReady,restore,startNewPizza,openOrder,renderThumbnail,makePizzaFile,makeOrderFile,announce,downloadBlob=null,orderShareAsImage=false}){
     const F=root.PizzaPersonal,Q=root.PizzaFormats,O=root.PizzaOrder,I=root.PizzaI18n,$=s=>document.querySelector(s),storage='pulcinella-favorites-v1';
     let favorites=F.create(),revision=0,favoriteKeys=new Map(),favoritesView=false,favoritesRenderKey='',variationKey='',shareGeneration=0,shareURL=null,shareFile=null,shareText='';
     const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
@@ -104,6 +104,7 @@
       try{await navigator.share({title:$('#share-title').textContent,text:shareText,...(files?{files:[shareFile]}:{})});}
       catch(error){if(error.name!=='AbortError')$('#share-status').textContent=I.text('Condivisione non disponibile. Puoi copiare il riepilogo.');}
     });
+    $('#share-download').addEventListener('click',e=>{if(downloadBlob&&shareFile){e.preventDefault();downloadBlob(shareFile,shareFile.name||$('#share-download').download);}});
     $('#share-copy').addEventListener('click',async()=>{
       try{if(!navigator.clipboard?.writeText)throw new Error('No clipboard');await navigator.clipboard.writeText(shareText);$('#share-status').textContent=I.text('Riepilogo copiato.');}
       catch{const field=$('#share-manual-copy');field.value=shareText;field.hidden=false;field.focus();field.select();}

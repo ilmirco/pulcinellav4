@@ -1,8 +1,8 @@
 (function(root){
   'use strict';
-  function create({getDesign,setDesign,isReady,announce,focusComposer,renderThumbnail,onPizzaAdded,onDraftChange,storageKey='pulcinella-order-v1'}){
+  function create({getDesign,setDesign,isReady,announce,focusComposer,renderThumbnail,onPizzaAdded,onDraftChange,downloadBlob=null,storageKey='pulcinella-order-v1'}){
     const O=root.PizzaOrder,P=root.Pulcinella,Q=root.PizzaFormats,I=root.PizzaI18n,$=s=>document.querySelector(s),storage=storageKey;
-    let order=O.create(),editingId=null,beforeEdit=null,category='sfizi',pdfURL=null,pdfGeneration=0,pdfTimer,lastPdfStamp='',pdfSeq=0;
+    let order=O.create(),editingId=null,beforeEdit=null,category='sfizi',pdfURL=null,pdfBlob=null,pdfGeneration=0,pdfTimer,lastPdfStamp='',pdfSeq=0;
     function pdfFilename(){
       const d=new Date(),pad=n=>String(n).padStart(2,'0');
       const stamp=`${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`;
@@ -54,8 +54,8 @@
     }
     async function preparePDF(){
       const generation=++pdfGeneration,link=$('#order-pdf');link.download=pdfFilename();link.removeAttribute('href');link.setAttribute('aria-disabled','true');link.textContent=order.lines.length?'Prepariamo il PDF…':'Scarica PDF';
-      if(pdfURL){URL.revokeObjectURL(pdfURL);pdfURL=null;}if(!order.lines.length)return;
-      try{const bytes=await root.PizzaOrderPDF.generate(O.normalize(order));if(generation!==pdfGeneration)return;pdfURL=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));link.href=pdfURL;link.removeAttribute('aria-disabled');link.textContent='Scarica PDF';}
+      if(pdfURL){URL.revokeObjectURL(pdfURL);pdfURL=null;pdfBlob=null;}if(!order.lines.length)return;
+      try{const bytes=await root.PizzaOrderPDF.generate(O.normalize(order));if(generation!==pdfGeneration)return;pdfBlob=new Blob([bytes],{type:'application/pdf'});pdfURL=URL.createObjectURL(pdfBlob);link.href=pdfURL;link.removeAttribute('aria-disabled');link.textContent='Scarica PDF';}
       catch{if(generation===pdfGeneration){link.textContent='Riprova a creare il PDF';link.removeAttribute('aria-disabled');announce('Non è stato possibile preparare il PDF. Tocca per riprovare.');}}
     }
     function render(){
@@ -87,7 +87,7 @@
         row.append(content);list.append(row);
       });
       if(focusKey){const next=list.querySelector(`[data-order-action="${focusKey.action}"][data-line="${focusKey.id}"]`);if(next&&!next.disabled)next.focus({preventScroll:true});else if(focus?.isConnected===false)$('#order-new-pizza').focus({preventScroll:true});}
-      if($('#order-dialog').open)preparePDF();else{++pdfGeneration;$('#order-pdf').removeAttribute('href');if(pdfURL){URL.revokeObjectURL(pdfURL);pdfURL=null;}}onDraftChange?.();
+      if($('#order-dialog').open)preparePDF();else{++pdfGeneration;$('#order-pdf').removeAttribute('href');if(pdfURL){URL.revokeObjectURL(pdfURL);pdfURL=null;pdfBlob=null;}}onDraftChange?.();
     }
     function setView(view){$('#order-dialog').dataset.mobileView=view;for(const b of document.querySelectorAll('[data-order-view]'))b.setAttribute('aria-pressed',String(b.dataset.orderView===view));$('#order-dialog').scrollTop=0;}
     function open(){if(!$('#order-dialog').open)$('#order-dialog').showModal();render();setView('basket');$('#order-dialog').scrollTop=0;}
@@ -134,7 +134,7 @@
     $('#order-categories').addEventListener('click',e=>{const b=e.target.closest('[data-order-category]');if(b){category=b.dataset.orderCategory;renderCatalog();}});
     $('#order-notes').addEventListener('input',e=>{order.note=e.target.value.slice(0,600);persist();clearTimeout(pdfTimer);++pdfGeneration;$('#order-pdf').removeAttribute('href');$('#order-pdf').setAttribute('aria-disabled','true');$('#order-pdf').textContent='Prepariamo il PDF…';pdfTimer=setTimeout(preparePDF,250);});
     $('#pizza-note').addEventListener('input',e=>{noteDrafts.set(dietKey(getDesign()),e.target.value.slice(0,O.MAX_PIZZA_NOTE));syncNote();onDraftChange?.();});
-    $('#order-pdf').addEventListener('click',e=>{if(!$('#order-pdf').getAttribute('href')){e.preventDefault();if($('#order-pdf').getAttribute('aria-disabled')!=='true')preparePDF();}});
+    $('#order-pdf').addEventListener('click',e=>{if(!$('#order-pdf').getAttribute('href')){e.preventDefault();if($('#order-pdf').getAttribute('aria-disabled')!=='true')preparePDF();}else if(downloadBlob&&pdfBlob){e.preventDefault();downloadBlob(pdfBlob,$('#order-pdf').download||pdfFilename());}});
     $('#pizza-options').addEventListener('change',e=>{
       const o=opts();
       if(e.target.id==='pizza-gluten-free')o.glutenFree=e.target.checked;
@@ -143,7 +143,7 @@
       else return;
       setOpts(o);sync();
     });
-    window.addEventListener('pagehide',()=>{if(pdfURL)URL.revokeObjectURL(pdfURL);});
+    window.addEventListener('pagehide',()=>{if(pdfURL){URL.revokeObjectURL(pdfURL);pdfURL=null;pdfBlob=null;}});
     function refreshLanguage(){renderCatalog();render();sync();$('#order-live').textContent='';}
     renderCatalog();render();sync();return{sync,refreshLanguage,open,startNewPizza,restore,synchronizeDraft,saveComposition,cancelEdit,editing:()=>editingId,options:opts,note,snapshot:()=>O.normalize(order)};
   }

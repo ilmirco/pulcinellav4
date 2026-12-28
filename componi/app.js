@@ -35,7 +35,7 @@
   }
   // Each opening starts from Margherita; the order has its own persistent store.
   // A back/forward-cache return is also a new opening of the configurator.
-  window.addEventListener('pageshow',event=>{if(event.persisted)window.location.reload();});
+  window.addEventListener('pageshow',event=>{if(event.persisted&&!studioMode)window.location.reload();});
   function announce(message){message=I.text(message);clearTimeout(toastTimer);$('#toast').textContent=message;$('#toast').classList.add('show');toastTimer=setTimeout(()=>$('#toast').classList.remove('show'),2700);}
   function applyDesign(next){design=Q.normalize(next);servings=Q.current(design);}
   function commitDesign(next){next=Q.normalize(next);if(Q.same(design,next))return false;history.push(Q.normalize(design));if(history.length>60)history.shift();applyDesign(next);render();return true;}
@@ -402,6 +402,12 @@
     return new Promise((resolve,reject)=>out.toBlob(blob=>blob?resolve(blob):reject(new Error('Esportazione non disponibile.')),'image/png'));
   }
   let imageGeneration=0,lastStamp='',stampSeq=0;
+  function triggerBlobDownload(blob,filename){
+    let hostWin=window;try{if(studioMode&&window.parent&&window.parent!==window&&window.parent.document?.body)hostWin=window.parent;}catch{}
+    const url=hostWin.URL.createObjectURL(blob),a=hostWin.document.createElement('a');
+    a.href=url;a.download=filename;a.rel='noopener';a.style.display='none';hostWin.document.body.append(a);a.click();a.remove();
+    hostWin.setTimeout(()=>hostWin.URL.revokeObjectURL(url),60000);
+  }
   function downloadFilename(prefix,lang,ext,rawTitle=''){
     const d=new Date(),pad=n=>String(n).padStart(2,'0');
     const stamp=`${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`;
@@ -452,7 +458,7 @@
       const snapshot=Q.normalize(raw),targetWidth=Math.min(900,Math.max(600,Math.round(width||800)));
       const key=JSON.stringify([snapshot.format,!!carton,targetWidth,Q.sections(snapshot)]);
       if(studioPreviewCache.has(key)){
-        const cached=studioPreviewCache.get(key);studioPreviewCache.delete(key);studioPreviewCache.set(key,cached);return cached;
+        const cached=studioPreviewCache.get(key);studioPreviewCache.delete(key);studioPreviewCache.set(key,cached);return{...cached,name:Q.sectionName(snapshot)};
       }
       await assetsReady;await ensureDesignAssets(snapshot);
       const target=document.createElement('canvas'),g=Q.geometry(snapshot.format);target.width=targetWidth;target.height=Math.round(targetWidth/g.aspect);drawDesign(target,snapshot);
@@ -488,10 +494,10 @@
   const studioComposition=()=>({design:Q.normalize(design),options:orderUI.options(),note:orderUI.note()});
   function emitStudioState(){if(studioMode)window.dispatchEvent(new CustomEvent('pizza-studio-order-state',{detail:{order:orderUI.snapshot(),editingId:orderUI.editing()}}));}
   function returnToStudio(panel){if(!studioMode){focusComposer(panel);return;}window.dispatchEvent(new CustomEvent('pizza-studio-compose',{detail:{...studioComposition(),panel,editingId:orderUI.editing()}}));}
-  const orderUI=window.PizzaOrderUI.create({getDesign:()=>Q.normalize(design),setDesign:next=>commitDesign(next),isReady:()=>ready&&!previewBusy,announce,focusComposer:returnToStudio,renderThumbnail,storageKey:'pulcinella-order-v1',onPizzaAdded:(value,meta)=>{experienceUI?.confirm(value,meta);window.dispatchEvent(new CustomEvent('pizza-carton-added',{detail:{value,meta}}));},onDraftChange:()=>{experienceUI?.sync();if(studioMode)queueMicrotask(emitStudioState);}});
+  const orderUI=window.PizzaOrderUI.create({getDesign:()=>Q.normalize(design),setDesign:next=>commitDesign(next),isReady:()=>ready&&!previewBusy,announce,focusComposer:returnToStudio,renderThumbnail,storageKey:'pulcinella-order-v1',downloadBlob:studioMode?triggerBlobDownload:null,onPizzaAdded:(value,meta)=>{experienceUI?.confirm(value,meta);window.dispatchEvent(new CustomEvent('pizza-carton-added',{detail:{value,meta}}));},onDraftChange:()=>{experienceUI?.sync();if(studioMode)queueMicrotask(emitStudioState);}});
   mobileUI=window.PizzaMobileUI.create({getDesign:()=>Q.normalize(design),isReady:()=>ready,choose,empty:()=>$('#empty').click(),undo:()=>$('#undo').click(),reset:()=>$('#reset').click(),onLayout:render,createRecipePreviews});
   pizzaPickerUI=window.PizzaPickerUI.create({getDesign:()=>Q.normalize(design),isReady:()=>ready,choose,empty:()=>$('#empty').click(),select:selectActive,createRecipePreviews});
-  experienceUI=window.PizzaExperienceUI.create({getComposition:()=>({design:Q.normalize(design),options:orderUI.options(),note:orderUI.note()}),getOrder:orderUI.snapshot,isReady:()=>ready&&!previewBusy,restore:value=>orderUI.restore(value,{panel:mobileUI.matches?'menu':'recipe'}),startNewPizza:orderUI.startNewPizza,openOrder:orderUI.open,renderThumbnail,announce,orderShareAsImage:studioMode,makePizzaFile:async value=>new File([await exportImage(value.design,value)],downloadFilename('pulcinella-pizza',I.language,'png',Q.title(value.design)),{type:'image/png'}),makeOrderFile:async order=>studioMode?new File([await exportOrderImage(order)],downloadFilename('pulcinella-ordine',I.language,'png'),{type:'image/png'}):new File([await window.PizzaOrderPDF.generate(order)],downloadFilename('pulcinella-ordine',I.language,'pdf'),{type:'application/pdf'})});
+  experienceUI=window.PizzaExperienceUI.create({getComposition:()=>({design:Q.normalize(design),options:orderUI.options(),note:orderUI.note()}),getOrder:orderUI.snapshot,isReady:()=>ready&&!previewBusy,restore:value=>orderUI.restore(value,{panel:mobileUI.matches?'menu':'recipe'}),startNewPizza:orderUI.startNewPizza,openOrder:orderUI.open,renderThumbnail,announce,orderShareAsImage:studioMode,downloadBlob:studioMode?triggerBlobDownload:null,makePizzaFile:async value=>new File([await exportImage(value.design,value)],downloadFilename('pulcinella-pizza',I.language,'png',Q.title(value.design)),{type:'image/png'}),makeOrderFile:async order=>studioMode?new File([await exportOrderImage(order)],downloadFilename('pulcinella-ordine',I.language,'png'),{type:'image/png'}):new File([await window.PizzaOrderPDF.generate(order)],downloadFilename('pulcinella-ordine',I.language,'pdf'),{type:'application/pdf'})});
   if(studioMode){
     const style=document.createElement('link');style.rel='stylesheet';style.href='studio-order-surface.css?v=20261106-barra-condivisione';document.head.append(style);document.documentElement.classList.add('studio-order-host');
     const optionsDialog=document.createElement('dialog');optionsDialog.id='studio-options-dialog';optionsDialog.className='dialog studio-options-dialog';optionsDialog.setAttribute('aria-labelledby','studio-options-title');
@@ -506,6 +512,7 @@
     const visibility=()=>window.dispatchEvent(new CustomEvent('pizza-studio-order-visibility',{detail:{visible:!!document.querySelector('#order-dialog[open],#share-dialog[open],#studio-options-dialog[open],#zoom-dialog[open]')}}));
     new MutationObserver(visibility).observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']});
     $('#order-dialog .order-menu-source').target='_top';
+    for(const a of document.querySelectorAll('a[href^="tel:"]'))a.target='_top';
     window.PulcinellaStudioRenderer.order={
       snapshot:orderUI.snapshot,editing:orderUI.editing,
       setLanguage:language=>I.setLanguage(language),
