@@ -99,7 +99,7 @@
     { id: 'turn_ok', text: 'Gira 1 pizza a 180°', target: 1, reward: 200 },
     { id: 'risk_hit', text: 'Prendi una Croccante ×2', target: 1, reward: 300 },
     { id: 'vip_ok', text: 'Sforna una Pizza VIP', target: 1, reward: 350 },
-    { id: 'fever_on', text: 'Attiva Streak ×2', target: 1, reward: 300 }
+    { id: 'fever_on', text: 'Attiva Bonus ×2', target: 1, reward: 300 }
   ];
 
   // Deterministic PRNG for daily challenge
@@ -1835,7 +1835,7 @@
         syncMusicMood();
         audio.feverOn();
         bumpMission('fever_on');
-        extra += ' · STREAK ×2!';
+        extra += ' · BONUS ×2!';
       } else {
         audio.perfect(combo, tier);
       }
