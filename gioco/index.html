@@ -9,7 +9,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
   <title>Sforna! · Pizzeria Pulcinella</title>
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="forno-timing.css?v=20261228-v11">
+  <link rel="stylesheet" href="forno-timing.css?v=20261229-perf">
 </head>
 <body>
   <div class="f430-shell" id="app">
@@ -416,7 +416,16 @@
 
       <!-- Stage centrale: pizza HD alzata verso l'alto, orologio di Patù libero -->
       <main class="stage" id="stage">
-        <canvas id="oven-canvas" aria-label="Quadrante cottura forno a legna. Tocca la pizza per infornare o sfornare."></canvas>
+        <canvas id="oven-static" class="oven-static" aria-hidden="true"></canvas>
+        <div class="pizza-hero-wrap" id="pizza-hero-wrap" aria-hidden="true">
+          <div class="pizza-ember-glow" id="pizza-ember-glow"></div>
+          <div class="pizza-plate-disc" id="pizza-plate-disc">
+            <img class="pizza-hero-img" id="pizza-hero-img" alt="" decoding="async">
+            <div class="pizza-warm-veil" id="pizza-warm-veil"></div>
+            <div class="pizza-burn-veil" id="pizza-burn-veil"></div>
+          </div>
+        </div>
+        <canvas id="oven-canvas" aria-label="Quadrante cottura forno a legna. Tocca lo schermo per infornare o sfornare."></canvas>
         <div class="verdict-pill" id="verdict-pill" hidden>
           <strong id="verdict-title">PERFETTA!</strong>
           <span id="verdict-sub">+150 pt</span>
@@ -449,10 +458,10 @@
       <div class="intro-card">
         <div class="sum-tricolore" aria-hidden="true"></div>
         <span class="sum-kicker">Pizzeria Pulcinella</span>
-        <h2 class="intro-title" id="intro-title">Sforna!</h2>
+        <h2 class="intro-title" id="intro-title">SFORNA!</h2>
         <p class="intro-lead">Un solo tap al momento giusto per la cottura perfetta.</p>
         <ol class="intro-steps">
-          <li><span class="step-num">1</span><span><strong>Tocca la pizza</strong> per infornarla e far salire il cursore.</span></li>
+          <li><span class="step-num">1</span><span><strong>Tocca lo schermo</strong> per infornarla e far salire il cursore.</span></li>
           <li><span class="step-num">2</span><span><strong>Fermalo nella zona verde</strong> (o oro/rossa) per sfornare al punto giusto.</span></li>
           <li><span class="step-num">3</span><span>Quando richiesto, <strong>gira la pizza a 180°</strong> sul settore blu.</span></li>
         </ol>
@@ -521,6 +530,6 @@
   </div>
 
   <script src="../componi/recipe-previews.js"></script>
-  <script src="forno-timing.js?v=20261228-v11"></script>
+  <script src="forno-timing.js?v=20261229-perf"></script>
 </body>
 </html>

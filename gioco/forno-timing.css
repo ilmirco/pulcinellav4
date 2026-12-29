@@ -312,6 +312,10 @@ body {
   overflow: hidden;
   display: flex;
   flex-direction: column;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: pointer;
 }
 
 /* Compact single-row status strip at top of playfield */
@@ -348,9 +352,14 @@ body {
   border-top: 2.5px solid var(--slate);
   padding: 8px 12px max(12px, env(safe-area-inset-bottom));
   flex-shrink: 0;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: pointer;
 }
 
 .info-card {
+  position: relative;
   padding: 8px 12px 9px;
   border-radius: 16px;
   background: #ffffff;
@@ -363,13 +372,20 @@ body {
   box-shadow: 0 0 0 3px rgba(255, 210, 51, 0.85), 0 4px 0 #c99212;
 }
 
-.info-dock.is-fever .info-card {
+.info-dock.is-fever .info-card::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: 0 0 0 3.5px rgba(255, 216, 68, 0.92);
+  opacity: 0.4;
   animation: fever-hud 0.9s ease-in-out infinite alternate;
 }
 
 @keyframes fever-hud {
-  from { box-shadow: 0 4px 0 #9f8460, 0 0 0 2px rgba(255, 210, 51, 0.55); }
-  to { box-shadow: 0 4px 0 #c99212, 0 0 0 4px rgba(255, 216, 68, 0.9); }
+  from { opacity: 0.4; }
+  to { opacity: 1; }
 }
 
 .info-top-row {
@@ -443,10 +459,14 @@ body {
   margin: 0 -18px 14px;
 }
 .intro-title {
-  margin: 4px 0 6px;
-  font: 400 32px/1 var(--display);
-  color: #1a6b2a;
-  letter-spacing: 0.01em;
+  margin: 4px 0 8px;
+  font: 400 38px/1 var(--display);
+  color: #ffa800;
+  -webkit-text-stroke: 1.5px #3a2208;
+  paint-order: stroke fill;
+  text-shadow: 0 3px 0 #3a2208;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
 }
 .intro-lead {
   margin: 0 auto 14px;
@@ -736,9 +756,93 @@ body {
   z-index: 1;
 }
 
+.oven-static {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  z-index: 1;
+  will-change: transform;
+}
+
+.pizza-hero-wrap {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  z-index: 2;
+  will-change: transform;
+  transform-origin: center center;
+}
+
+.pizza-ember-glow {
+  position: absolute;
+  left: 50%;
+  top: 78%;
+  width: 146%;
+  height: 42%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(ellipse at center, rgba(245, 168, 52, 0.95) 0%, rgba(245, 168, 52, 0) 72%);
+}
+.pizza-ember-glow.is-flare {
+  background: radial-gradient(ellipse at center, rgba(255, 132, 34, 1) 0%, rgba(255, 132, 34, 0) 72%);
+}
+
+.pizza-plate-disc {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: #fffdf8;
+  border: 2px solid #e5ddd0;
+  box-shadow: 0 8px 20px rgba(34, 26, 18, 0.30);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.pizza-plate-disc.is-night {
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.58);
+}
+.pizza-plate-disc.is-gold {
+  border: 3.5px solid #ffd233;
+}
+
+.pizza-hero-img {
+  width: 94.79%;
+  height: 94.79%;
+  object-fit: contain;
+  border-radius: 50%;
+  filter: brightness(1.01) saturate(1.10) contrast(1.05);
+  will-change: transform;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.pizza-warm-veil,
+.pizza-burn-veil {
+  position: absolute;
+  inset: 2.6%;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+}
+.pizza-warm-veil {
+  background: rgba(255, 178, 52, 1);
+}
+.pizza-burn-veil {
+  background: radial-gradient(circle, rgba(28, 12, 6, 0) 52%, rgba(28, 12, 6, 1) 100%);
+}
+
 #oven-canvas {
   position: relative;
-  z-index: 2;
+  z-index: 3;
   width: 100%;
   height: 100%;
   display: block;
@@ -1296,7 +1400,7 @@ body {
 .summary-card[data-tier="1"] .sum-ribbon-tail { background: #7d2c09; }
 .summary-card[data-tier="1"] .sum-title { background: linear-gradient(180deg, #e87231 0%, #b04310 100%); }
 
-/* Tier 2: Fornaio Esperto (basil green) */
+/* Tier 2: Pizzaiolo Esperto (basil green) */
 .summary-card[data-tier="2"] .sum-ribbon-tail { background: #0f5c22; }
 .summary-card[data-tier="2"] .sum-title { background: linear-gradient(180deg, #34ca5b 0%, #179034 100%); }
 .summary-card[data-tier="2"] { box-shadow: 0 0 0 3px #1ebe4a, 0 8px 0 #146e2b, 0 24px 52px -14px rgba(22, 120, 46, 0.28); }

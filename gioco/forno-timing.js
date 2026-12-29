@@ -79,8 +79,8 @@
 
   const RANKS = [
     { min: 0, name: 'Apprendista' },
-    { min: 1400, name: 'Aiuto Fornaio' },
-    { min: 3800, name: 'Fornaio Esperto' },
+    { min: 1400, name: 'Aiuto Pizzaiolo' },
+    { min: 3800, name: 'Pizzaiolo Esperto' },
     { min: 7500, name: 'Capolavoro al Banco' },
     { min: 15000, name: 'Maestro di Patù' },
     { min: 28000, name: 'Leggenda di Patù' }
@@ -646,7 +646,11 @@
     if (imgCache.has(url)) return imgCache.get(url);
     const p = new Promise((resolve) => {
       const im = new Image();
-      im.onload = () => resolve(im);
+      im.decoding = 'async';
+      im.onload = () => {
+        if (im.decode) im.decode().then(() => resolve(im), () => resolve(im));
+        else resolve(im);
+      };
       im.onerror = () => resolve(null);
       im.src = url;
     });
@@ -950,16 +954,206 @@
     try { navigator.vibrate?.(ms); } catch {}
   }
 
+  const staticCanvas = $('#oven-static');
+  const staticCtx = staticCanvas ? staticCanvas.getContext('2d') : null;
+  const pizzaWrap = $('#pizza-hero-wrap');
+  const pizzaPlateDisc = $('#pizza-plate-disc');
+  const pizzaHeroImg = $('#pizza-hero-img');
+  const pizzaWarmVeil = $('#pizza-warm-veil');
+  const pizzaBurnVeil = $('#pizza-burn-veil');
+  const pizzaEmberGlow = $('#pizza-ember-glow');
+
+  let stageW = 390, stageH = 500, stageDpr = 1, stageNeedsResize = true;
+  let staticLayerKey = '';
+  let lastStaticTx = '', lastPizzaWrapTx = '', lastPizzaRotTx = '';
+  let lastPlateGold = null, lastPlateNight = null;
+  let lastWarmOp = '', lastBurnOp = '', lastEmberOp = '', lastEmberFlare = null;
+
+  const makeOffscreen = (w, h) => {
+    const c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(w));
+    c.height = Math.max(1, Math.round(h));
+    return c;
+  };
+  const bulbSprite = (() => {
+    const c = makeOffscreen(36, 36), o = c.getContext('2d');
+    const g = o.createRadialGradient(18, 18, 1, 18, 18, 18);
+    g.addColorStop(0, 'rgba(255, 244, 185, 0.92)');
+    g.addColorStop(0.45, 'rgba(255, 190, 74, 0.44)');
+    g.addColorStop(1, 'rgba(255, 190, 74, 0)');
+    o.fillStyle = g;
+    o.fillRect(0, 0, 36, 36);
+    return c;
+  })();
+
+  function syncStaticLayer(w, h, cx, cy, ringR, dn) {
+    if (!staticCtx) return;
+    const arcW = Math.max(15, ringR * 0.115);
+    const dnQ = Math.round(dn * 12);
+    const isFever = fever ? 1 : 0;
+    const specKey = spec
+      ? `${level}|${spec.pizzaId}|${spec.style}|${spec.zoneMin}|${spec.zoneMax}|${spec.perfMin}|${spec.perfMax}|${spec.riskMin}|${spec.riskMax}|${spec.needsTurn ? 1 : 0}|${spec.hasRiskZone ? 1 : 0}|${spec.isPendulum ? 1 : 0}`
+      : 'none';
+    const key = `${Math.round(w)}x${Math.round(h)}|${stageDpr}|${dnQ}|${isFever}|${specKey}|${turned ? 1 : 0}`;
+    if (key === staticLayerKey) return;
+    staticLayerKey = key;
+
+    const o = staticCtx;
+    o.clearRect(0, 0, w, h);
+
+    // 1. Soft atmospheric focus halo behind pizza plate (drawn once per round/resize!)
+    const isNight = dn > 0.5;
+    const spotAlpha = fever ? 0.36 : (0.28 - (isNight ? 0.02 : 0));
+    const spot = o.createRadialGradient(cx, cy, ringR * 0.38, cx, cy, ringR * 1.24);
+    spot.addColorStop(0, fever ? `rgba(255, 224, 110, ${spotAlpha.toFixed(3)})` : isNight ? `rgba(255, 236, 198, ${spotAlpha.toFixed(3)})` : `rgba(250, 248, 244, ${spotAlpha.toFixed(3)})`);
+    spot.addColorStop(0.65, isNight ? 'rgba(255, 230, 185, 0.08)' : 'rgba(250, 248, 244, 0.10)');
+    spot.addColorStop(1, 'rgba(250, 248, 244, 0)');
+    o.save();
+    o.fillStyle = spot;
+    o.beginPath();
+    o.arc(cx, cy, ringR * 1.24, 0, Math.PI * 2);
+    o.fill();
+    o.restore();
+
+    // 2. Pure-white radial horseshoe timing gauge + static zones (drawn once per round/turn!)
+    const INK = lerpHex('#3a332d', '#1e1916', dn);
+    o.save();
+    o.lineCap = 'round';
+    o.shadowColor = isNight ? 'rgba(0, 0, 0, 0.45)' : 'rgba(58, 51, 45, 0.28)';
+    o.shadowBlur = 9;
+    o.shadowOffsetY = 3;
+    o.lineWidth = arcW + 5;
+    o.strokeStyle = INK;
+    o.beginPath();
+    o.arc(cx, cy, ringR, ARC_START, ARC_START + ARC_SPAN);
+    o.stroke();
+
+    o.shadowColor = 'transparent';
+    o.lineWidth = arcW;
+    o.strokeStyle = '#ffffff';
+    o.beginPath();
+    o.arc(cx, cy, ringR, ARC_START, ARC_START + ARC_SPAN);
+    o.stroke();
+
+    if (spec) {
+      if (spec.needsTurn && !turned) {
+        o.lineWidth = arcW - 3;
+        o.strokeStyle = '#1c86ff';
+        o.beginPath();
+        o.arc(cx, cy, ringR, pToAngle(spec.turnMin), pToAngle(spec.turnMax));
+        o.stroke();
+      }
+      o.lineWidth = arcW - 3;
+      o.strokeStyle = spec.hasRiskZone
+        ? '#22b14c'
+        : spec.style === 'bencotta'
+          ? '#e86b1a'
+          : spec.style === 'morbida'
+            ? '#22b14c'
+            : '#ffb81c';
+      o.beginPath();
+      o.arc(cx, cy, ringR, pToAngle(spec.zoneMin), pToAngle(spec.zoneMax));
+      o.stroke();
+
+      if (spec.hasRiskZone) {
+        o.strokeStyle = '#ffe047';
+        o.lineWidth = arcW + 3;
+        o.beginPath();
+        o.arc(cx, cy, ringR, pToAngle(spec.riskMin), pToAngle(spec.riskMax));
+        o.stroke();
+
+        o.strokeStyle = '#e52421';
+        o.lineWidth = arcW - 1;
+        o.beginPath();
+        o.arc(cx, cy, ringR, pToAngle(spec.riskMin), pToAngle(spec.riskMax));
+        o.stroke();
+
+        const ra = pToAngle((spec.riskMin + spec.riskMax) * 0.5);
+        const rx = Math.max(22, Math.min(w - 22, cx + Math.cos(ra) * (ringR + 22)));
+        const ry = cy + Math.sin(ra) * (ringR + 22);
+        o.save();
+        o.fillStyle = '#e52421';
+        o.strokeStyle = INK;
+        o.lineWidth = 2.2;
+        o.beginPath();
+        o.roundRect(rx - 17, ry - 11, 34, 22, 10);
+        o.fill();
+        o.stroke();
+        o.fillStyle = '#ffe866';
+        o.font = '400 13px "Lilita One", "Fredoka", sans-serif';
+        o.textAlign = 'center';
+        o.textBaseline = 'middle';
+        o.fillText('×2', rx, ry + 0.5);
+        o.restore();
+      } else {
+        o.strokeStyle = '#1ebe4a';
+        o.lineWidth = arcW - 1;
+        o.beginPath();
+        o.arc(cx, cy, ringR, pToAngle(spec.perfMin), pToAngle(spec.perfMax));
+        o.stroke();
+
+        o.strokeStyle = 'rgba(255, 255, 255, 0.48)';
+        o.lineWidth = 3.5;
+        o.beginPath();
+        o.arc(cx, cy, ringR + arcW * 0.2, pToAngle(spec.perfMin), pToAngle(spec.perfMax));
+        o.stroke();
+      }
+
+      if (spec.isPendulum) {
+        const ea = pToAngle(0.99);
+        const ex = cx + Math.cos(ea) * ringR;
+        const ey = cy + Math.sin(ea) * ringR;
+        o.save();
+        o.fillStyle = '#6b32d4';
+        o.strokeStyle = INK;
+        o.lineWidth = 2.2;
+        o.beginPath();
+        o.arc(ex, ey, 8, 0, Math.PI * 2);
+        o.fill();
+        o.stroke();
+        o.restore();
+      }
+    }
+    o.restore();
+  }
+
+  if (typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(() => { stageNeedsResize = true; }).observe(canvas);
+  }
+  window.addEventListener('resize', () => { stageNeedsResize = true; }, { passive: true });
+
   function sizeCanvas() {
+    if (!stageNeedsResize && stageW > 0 && stageH > 0) return;
     const rect = canvas.getBoundingClientRect();
-    const dpr = Math.min(3, window.devicePixelRatio || 1);
+    if (!rect.width || !rect.height) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
     const w = Math.max(1, Math.round(rect.width * dpr));
     const h = Math.max(1, Math.round(rect.height * dpr));
+    stageW = rect.width;
+    stageH = rect.height;
+    stageDpr = dpr;
     if (canvas.width !== w || canvas.height !== h) {
       canvas.width = w;
       canvas.height = h;
     }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (staticCanvas && staticCtx) {
+      if (staticCanvas.width !== w || staticCanvas.height !== h) {
+        staticCanvas.width = w;
+        staticCanvas.height = h;
+      }
+      staticCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    if (pizzaWrap) {
+      const { cx, cy, pizzaR } = getStageGeom(stageW, stageH);
+      const plateD = pizzaR * 2 * 1.055;
+      pizzaWrap.style.left = `${(cx - plateD * 0.5).toFixed(1)}px`;
+      pizzaWrap.style.top = `${(cy - plateD * 0.5).toFixed(1)}px`;
+      pizzaWrap.style.width = `${plateD.toFixed(1)}px`;
+      pizzaWrap.style.height = `${plateD.toFixed(1)}px`;
+    }
+    stageNeedsResize = false;
+    staticLayerKey = '';
   }
 
   function sizeConfettiCanvas() {
@@ -1180,65 +1374,73 @@
     syncPad();
   }
 
-  function syncPad() {
-    const cta = $('#stage-cta-hint');
-    const hint = $('#cook-hint');
+  const ctaEl = $('#stage-cta-hint');
+  const hintEl = $('#cook-hint');
+  const scoreValEl = $('#score-val');
+  let lastPadKey = '';
 
-    if (hint) {
-      hint.hidden = true;
-      hint.className = 'cook-hint';
-    }
-    if (!cta) return;
-    cta.className = 'stage-cta-hint';
-    cta.hidden = false;
+  function syncPad() {
+    let ctaHidden = false, ctaClass = 'stage-cta-hint', ctaText = '';
+    let hintHidden = true, hintClass = 'cook-hint', hintText = '';
 
     if (phase === 'idle') {
-      cta.classList.add('is-idle');
-      cta.textContent = 'Tocca per infornare';
-      return;
-    }
-
-    if (phase === 'baking') {
+      ctaClass = 'stage-cta-hint is-idle';
+      ctaText = 'Tocca per infornare';
+    } else if (phase === 'baking') {
       if (spec.needsTurn && !turned) {
-        cta.classList.add('is-turn');
-        cta.textContent = 'Gira a 180°!';
-        if (hint) {
-          hint.hidden = false;
-          hint.classList.add('is-turn');
-          hint.textContent = 'Primo tap: gira la pizza a 180°';
-        }
+        ctaClass = 'stage-cta-hint is-turn';
+        ctaText = 'Gira a 180°!';
+        hintHidden = false;
+        hintClass = 'cook-hint is-turn';
+        hintText = 'Primo tap: gira la pizza a 180°';
       } else if (spec.hasRiskZone && progress >= spec.riskMin && progress <= spec.riskMax) {
-        cta.classList.add('is-hot');
-        cta.textContent = 'Croccante ×2! Tocca!';
+        ctaClass = 'stage-cta-hint is-hot';
+        ctaText = 'Croccante ×2! Tocca!';
       } else if (progress >= spec.perfMin && progress <= spec.perfMax && ringAlpha > 0.35 && !spec.hasRiskZone) {
-        cta.classList.add('is-golden');
-        cta.textContent = 'Ora! Sforna!';
+        ctaClass = 'stage-cta-hint is-golden';
+        ctaText = 'Ora! Sforna!';
       } else if (progress >= spec.zoneMin && progress <= spec.zoneMax && ringAlpha > 0.35) {
-        cta.classList.add('is-hot');
-        cta.textContent = spec.hasRiskZone ? 'Sforna (sicura)' : 'Sforna ora!';
+        ctaClass = 'stage-cta-hint is-hot';
+        ctaText = spec.hasRiskZone ? 'Sforna (sicura)' : 'Sforna ora!';
       } else {
-        cta.textContent = 'Tocca per sfornare';
+        ctaText = 'Tocca per sfornare';
       }
 
-      if (spec.hasRiskZone && hint && !hint.textContent.includes('Gira')) {
-        hint.hidden = false;
-        hint.textContent = 'Sicura (verde) o Croccante ×2 (rosso)';
-      } else if (spec.isPendulum && hint) {
-        hint.hidden = false;
-        hint.textContent = pendulumDir === 1 ? 'Pendolo: andata (+50 coraggio)' : 'Ritorno: ultima occasione!';
-      } else if (flareActive && (!spec.needsTurn || turned) && hint) {
-        hint.hidden = false;
-        hint.classList.add('is-flare');
-        hint.textContent = 'Fiammata! Anticipa lo sfornamento';
-      } else if (spec.mechanic === 'blind' && progress >= spec.blindFadeStart - 0.06 && hint) {
-        hint.hidden = false;
-        hint.classList.add('is-blind');
-        hint.textContent = 'Forno a occhio: segui il colore della crosta';
+      if (spec.hasRiskZone && !hintText.includes('Gira')) {
+        hintHidden = false;
+        hintClass = 'cook-hint';
+        hintText = 'Sicura (verde) o Croccante ×2 (rosso)';
+      } else if (spec.isPendulum) {
+        hintHidden = false;
+        hintClass = 'cook-hint';
+        hintText = pendulumDir === 1 ? 'Pendolo: andata (+50 coraggio)' : 'Ritorno: ultima occasione!';
+      } else if (flareActive && (!spec.needsTurn || turned)) {
+        hintHidden = false;
+        hintClass = 'cook-hint is-flare';
+        hintText = 'Fiammata! Anticipa lo sfornamento';
+      } else if (spec.mechanic === 'blind' && progress >= spec.blindFadeStart - 0.06) {
+        hintHidden = false;
+        hintClass = 'cook-hint is-blind';
+        hintText = 'Forno a occhio: segui il colore della crosta';
       }
-      return;
+    } else {
+      ctaHidden = true;
     }
 
-    cta.hidden = true;
+    const nextKey = `${ctaHidden}|${ctaClass}|${ctaText}|${hintHidden}|${hintClass}|${hintText}`;
+    if (nextKey === lastPadKey) return;
+    lastPadKey = nextKey;
+
+    if (hintEl) {
+      if (hintEl.hidden !== hintHidden) hintEl.hidden = hintHidden;
+      if (hintEl.className !== hintClass) hintEl.className = hintClass;
+      if (hintText && hintEl.textContent !== hintText) hintEl.textContent = hintText;
+    }
+    if (ctaEl) {
+      if (ctaEl.hidden !== ctaHidden) ctaEl.hidden = ctaHidden;
+      if (ctaEl.className !== ctaClass) ctaEl.className = ctaClass;
+      if (ctaText && ctaEl.textContent !== ctaText) ctaEl.textContent = ctaText;
+    }
   }
 
   function showVerdict(title, sub, kind = '') {
@@ -1450,9 +1652,20 @@
     syncMusicMood();
     try {
       pizzaImg = await loadImg(hdPizzaSrc(spec.pizzaId));
+      if (!pizzaImg && PREVIEWS[spec.pizzaId]) pizzaImg = await loadImg(asset(PREVIEWS[spec.pizzaId]));
     } catch {
       pizzaImg = PREVIEWS[spec.pizzaId] ? await loadImg(asset(PREVIEWS[spec.pizzaId])) : null;
     }
+    if (pizzaHeroImg) {
+      if (pizzaImg) {
+        pizzaHeroImg.src = pizzaImg.src;
+        pizzaHeroImg.hidden = false;
+      } else {
+        pizzaHeroImg.removeAttribute('src');
+        pizzaHeroImg.hidden = true;
+      }
+    }
+    staticLayerKey = '';
     if (mode === 'daily' && dailyDeck[lvl]) {
       loadImg(hdPizzaSrc(dailyDeck[lvl].pizzaId)).catch(() => {});
     }
@@ -1529,8 +1742,8 @@
     }
     if (phase !== 'baking') return;
 
-    const rect = canvas.getBoundingClientRect();
-    const { cx, cy, ringR } = getStageGeom(rect.width, rect.height);
+    sizeCanvas();
+    const { cx, cy, ringR } = getStageGeom(stageW, stageH);
     const hitAng = pToAngle(progress);
     const hx = cx + Math.cos(hitAng) * ringR;
     const hy = cy + Math.sin(hitAng) * ringR;
@@ -1728,7 +1941,7 @@
   const TIER_META = [
     { title: 'RIPROVA SUBITO!', stars: 0, crest: '' },
     { title: 'MANO CALDA!', stars: 1, crest: '' },
-    { title: 'FORNAIO ESPERTO!', stars: 2, crest: '' },
+    { title: 'PIZZAIOLO ESPERTO!', stars: 2, crest: '' },
     { title: 'CAPOLAVORO AL BANCO!', stars: 3, crest: '' },
     { title: 'MAESTRO DI PATÙ!', stars: 3, crest: CROWN_MAESTRO_SVG },
     { title: 'LEGGENDA DI PATÙ!', stars: 3, crest: CROWN_LEGGENDA_SVG }
@@ -1927,64 +2140,86 @@
     bellR: $('#bell-right')
   };
 
+  let lastPatuDnKey = -1, lastPatuClockKey = -1, lastPatuAnimTs = -1, lastLightsOn = true, lastBellMoving = true;
+
   function syncPatuBackdrop(dn, ts) {
     if (!patuSvgEls.s0) return;
-    // Calm pastel Salento sky -> soft twilight -> cozy night (keeps real pizza as hero!)
-    patuSvgEls.s0.setAttribute('stop-color', mix3('#6ba9d6', '#627187', '#1a2236', dn));
-    patuSvgEls.s1.setAttribute('stop-color', mix3('#9cc8e4', '#9ca6b5', '#283046', dn));
-    patuSvgEls.s2.setAttribute('stop-color', mix3('#ddeaf3', '#d9c8b4', '#292628', dn));
-    if (patuSvgEls.p0) patuSvgEls.p0.setAttribute('stop-color', mix3('#ddd2bf', '#9b8d80', '#312d2c', dn));
-    if (patuSvgEls.p1) patuSvgEls.p1.setAttribute('stop-color', mix3('#c8bcaa', '#7e7166', '#242120', dn));
-
-    // Real working Campanile clock hands rotating smoothly with Salento time of day!
+    const dnKey = Math.round(dn * 120);
     const hours = ((getSalentoClockHours() % 24) + 24) % 24;
-    const hourDeg = ((hours % 12) / 12) * 360;
-    const minDeg = (hours % 1) * 360;
-    if (patuSvgEls.hourHand) patuSvgEls.hourHand.setAttribute('transform', `rotate(${hourDeg.toFixed(1)})`);
-    if (patuSvgEls.minHand) patuSvgEls.minHand.setAttribute('transform', `rotate(${minDeg.toFixed(1)})`);
+    const clockKey = Math.round(hours * 60);
 
-    // Sun travels along a natural west-setting arc across the sky
-    if (patuSvgEls.sun) {
-      const sunAlpha = (1 - smoothstep(0.56, 0.84, dn)) * (0.56 + Math.sin(clamp01(dn / 0.68) * Math.PI) * 0.2);
-      const sunX = 195 - dn * 105;
-      const sunY = 120 + dn * 165;
-      patuSvgEls.sun.setAttribute('cx', sunX.toFixed(1));
-      patuSvgEls.sun.setAttribute('cy', sunY.toFixed(1));
-      patuSvgEls.sun.setAttribute('opacity', Math.max(0, sunAlpha).toFixed(3));
+    if (dnKey !== lastPatuDnKey) {
+      lastPatuDnKey = dnKey;
+      // Calm pastel Salento sky -> soft twilight -> cozy night (keeps real pizza as hero!)
+      patuSvgEls.s0.setAttribute('stop-color', mix3('#6ba9d6', '#627187', '#1a2236', dn));
+      patuSvgEls.s1.setAttribute('stop-color', mix3('#9cc8e4', '#9ca6b5', '#283046', dn));
+      patuSvgEls.s2.setAttribute('stop-color', mix3('#ddeaf3', '#d9c8b4', '#292628', dn));
+      if (patuSvgEls.p0) patuSvgEls.p0.setAttribute('stop-color', mix3('#ddd2bf', '#9b8d80', '#312d2c', dn));
+      if (patuSvgEls.p1) patuSvgEls.p1.setAttribute('stop-color', mix3('#c8bcaa', '#7e7166', '#242120', dn));
+
+      if (patuSvgEls.sun) {
+        const sunAlpha = (1 - smoothstep(0.56, 0.84, dn)) * (0.56 + Math.sin(clamp01(dn / 0.68) * Math.PI) * 0.2);
+        const sunX = 195 - dn * 105;
+        const sunY = 120 + dn * 165;
+        patuSvgEls.sun.setAttribute('cx', sunX.toFixed(1));
+        patuSvgEls.sun.setAttribute('cy', sunY.toFixed(1));
+        patuSvgEls.sun.setAttribute('opacity', Math.max(0, sunAlpha).toFixed(3));
+      }
+      if (patuSvgEls.moon) {
+        const moonAlpha = smoothstep(0.62, 0.94, dn);
+        const moonX = 76 + (dn - 0.62) * 46;
+        const moonY = 204 - (dn - 0.62) * 38;
+        patuSvgEls.moon.setAttribute('transform', `translate(${moonX.toFixed(1)},${moonY.toFixed(1)})`);
+        patuSvgEls.moon.setAttribute('opacity', moonAlpha.toFixed(3));
+      }
+      if (patuSvgEls.arch) {
+        const br = (0.96 - dn * 0.44).toFixed(3);
+        const sat = (0.72 - dn * 0.16).toFixed(3);
+        patuSvgEls.arch.style.filter = `brightness(${br}) saturate(${sat})`;
+      }
+      if (patuSvgEls.veil) {
+        patuSvgEls.veil.setAttribute('opacity', (dn * 0.16).toFixed(3));
+      }
     }
 
-    // Crescent moon gently rises across the night sky
-    if (patuSvgEls.moon) {
-      const moonAlpha = smoothstep(0.62, 0.94, dn);
-      const moonX = 76 + (dn - 0.62) * 46;
-      const moonY = 204 - (dn - 0.62) * 38;
-      patuSvgEls.moon.setAttribute('transform', `translate(${moonX.toFixed(1)},${moonY.toFixed(1)})`);
-      patuSvgEls.moon.setAttribute('opacity', moonAlpha.toFixed(3));
+    if (clockKey !== lastPatuClockKey) {
+      lastPatuClockKey = clockKey;
+      const hourDeg = ((hours % 12) / 12) * 360;
+      const minDeg = (hours % 1) * 360;
+      if (patuSvgEls.hourHand) patuSvgEls.hourHand.setAttribute('transform', `rotate(${hourDeg.toFixed(1)})`);
+      if (patuSvgEls.minHand) patuSvgEls.minHand.setAttribute('transform', `rotate(${minDeg.toFixed(1)})`);
     }
 
-    // Softened architectural saturation so background never competes with natural pizza colors
-    if (patuSvgEls.arch) {
-      const br = (0.96 - dn * 0.44).toFixed(3);
-      const sat = (0.72 - dn * 0.16).toFixed(3);
-      patuSvgEls.arch.style.filter = `brightness(${br}) saturate(${sat})`;
-    }
-    if (patuSvgEls.veil) {
-      patuSvgEls.veil.setAttribute('opacity', (dn * 0.16).toFixed(3));
-    }
-    if (patuSvgEls.lights) {
-      const breathe = 0.93 + 0.07 * Math.sin(ts * 0.0028);
-      const lightsAlpha = smoothstep(0.32, 0.78, dn) * breathe;
-      patuSvgEls.lights.setAttribute('opacity', lightsAlpha.toFixed(3));
-    }
-    if (patuSvgEls.trees) {
-      const sway = (Math.sin(ts * 0.0015) * 1.6).toFixed(2);
-      patuSvgEls.trees.setAttribute('transform', `translate(${sway}, 0)`);
-    }
-    if (patuSvgEls.bellL && patuSvgEls.bellR) {
-      const amp = fever ? 11 : (phase === 'resolve' && verdictTier !== 'miss' ? 7 : 0);
-      const deg = amp ? (Math.sin(ts * 0.011) * amp).toFixed(1) : '0';
-      patuSvgEls.bellL.setAttribute('transform', `translate(308,132) rotate(${deg})`);
-      patuSvgEls.bellR.setAttribute('transform', `translate(328,132) rotate(${-Number(deg)})`);
+    if (lastPatuAnimTs < 0 || ts - lastPatuAnimTs >= 80) {
+      lastPatuAnimTs = ts;
+      if (patuSvgEls.lights) {
+        if (dn >= 0.30) {
+          lastLightsOn = true;
+          const breathe = 0.93 + 0.07 * Math.sin(ts * 0.0028);
+          const lightsAlpha = smoothstep(0.32, 0.78, dn) * breathe;
+          patuSvgEls.lights.setAttribute('opacity', lightsAlpha.toFixed(3));
+        } else if (lastLightsOn) {
+          lastLightsOn = false;
+          patuSvgEls.lights.setAttribute('opacity', '0');
+        }
+      }
+      if (patuSvgEls.trees) {
+        const sway = (Math.sin(ts * 0.0015) * 1.6).toFixed(2);
+        patuSvgEls.trees.setAttribute('transform', `translate(${sway}, 0)`);
+      }
+      if (patuSvgEls.bellL && patuSvgEls.bellR) {
+        const amp = fever ? 11 : (phase === 'resolve' && verdictTier !== 'miss' ? 7 : 0);
+        if (amp > 0) {
+          lastBellMoving = true;
+          const deg = (Math.sin(ts * 0.011) * amp).toFixed(1);
+          patuSvgEls.bellL.setAttribute('transform', `translate(308,132) rotate(${deg})`);
+          patuSvgEls.bellR.setAttribute('transform', `translate(328,132) rotate(${-Number(deg)})`);
+        } else if (lastBellMoving) {
+          lastBellMoving = false;
+          patuSvgEls.bellL.setAttribute('transform', 'translate(308,132) rotate(0)');
+          patuSvgEls.bellR.setAttribute('transform', 'translate(328,132) rotate(0)');
+        }
+      }
     }
   }
 
@@ -2003,7 +2238,7 @@
       ctx.fillStyle = mix3('#ffffff', '#ffe6cf', '#cfc6be', dn);
       for (const cl of clouds) {
         const cxCloud = ((cl.x + ts * 0.000018 * cl.spd * 60) % 1.32 - 0.16) * w;
-        const cyCloud = cl.y * h * 0.72 + 12;
+        const cyCloud = Math.min(cl.y * h * 0.72 + 12, cy - ringR - 18);
         const s = cl.s * 20;
         ctx.beginPath(); ctx.arc(cxCloud, cyCloud, s * 0.72, 0, Math.PI * 2); ctx.fill();
         ctx.beginPath(); ctx.arc(cxCloud - s * 0.62, cyCloud + s * 0.18, s * 0.52, 0, Math.PI * 2); ctx.fill();
@@ -2045,14 +2280,9 @@
         const by = (1 - t) * (1 - t) * y0 + 2 * (1 - t) * t * my + t * t * y1;
         if (lightOn > 0.02) {
           const breathe = 0.86 + 0.14 * Math.sin(ts * 0.004 + i * 1.3);
-          const bg = ctx.createRadialGradient(bx, by, 1, bx, by, 16);
-          bg.addColorStop(0, `rgba(255, 244, 185, ${(lightOn * breathe * 0.92).toFixed(3)})`);
-          bg.addColorStop(0.45, `rgba(255, 190, 74, ${(lightOn * breathe * 0.44).toFixed(3)})`);
-          bg.addColorStop(1, 'rgba(255, 190, 74, 0)');
-          ctx.fillStyle = bg;
-          ctx.beginPath();
-          ctx.arc(bx, by, 16, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.globalAlpha = lightOn * breathe;
+          ctx.drawImage(bulbSprite, bx - 16, by - 16, 32, 32);
+          ctx.globalAlpha = 1;
         }
         ctx.fillStyle = lerpHex('#fffdf4', '#fff4bf', lightOn);
         ctx.strokeStyle = '#3a332d';
@@ -2067,26 +2297,14 @@
     drawStrand(-4, 10, w * 0.36, 4, 3, 12);
     drawStrand(w * 0.64, 3, w + 4, 9, 3, 8);
 
-    // 4. Soft atmospheric focus halo behind pizza plate (figure-ground depth without altering pizza colors!)
-    const spotAlpha = fever ? 0.36 : (0.28 - dn * 0.02);
-    const spot = ctx.createRadialGradient(cx, cy, ringR * 0.38, cx, cy, ringR * 1.24);
-    spot.addColorStop(0, fever ? `rgba(255, 224, 110, ${spotAlpha.toFixed(3)})` : dn > 0.5 ? `rgba(255, 236, 198, ${spotAlpha.toFixed(3)})` : `rgba(250, 248, 244, ${spotAlpha.toFixed(3)})`);
-    spot.addColorStop(0.65, dn > 0.5 ? 'rgba(255, 230, 185, 0.08)' : 'rgba(250, 248, 244, 0.10)');
-    spot.addColorStop(1, 'rgba(250, 248, 244, 0)');
-    ctx.fillStyle = spot;
-    ctx.fillRect(0, 0, w, h);
-
-    // Restrained warm ember glow tucked strictly beneath the bottom of the pizza plate
-    if (heatIntensity > 0.1 || fever) {
-      const eY = cy + ringR * 0.62;
-      const eAlpha = Math.min(0.4, (heatIntensity * 0.24) + (fever ? 0.14 : 0));
-      const eGrad = ctx.createRadialGradient(cx, eY, 10, cx, eY, ringR * 0.72);
-      eGrad.addColorStop(0, flareActive ? `rgba(255, 132, 34, ${(eAlpha + 0.12).toFixed(3)})` : `rgba(245, 168, 52, ${eAlpha.toFixed(3)})`);
-      eGrad.addColorStop(1, 'rgba(245, 168, 52, 0)');
-      ctx.fillStyle = eGrad;
-      ctx.beginPath();
-      ctx.ellipse(cx, eY, ringR * 0.72, ringR * 0.2, 0, 0, Math.PI * 2);
-      ctx.fill();
+    // 4. Static halo + ring live on #oven-static; ember glow lives on GPU #pizza-ember-glow!
+    if (pizzaEmberGlow) {
+      const emOp = (heatIntensity > 0.1 || fever)
+        ? Math.min(0.52, (heatIntensity * 0.24) + (fever ? 0.14 : 0) + (flareActive ? 0.12 : 0)).toFixed(2)
+        : '0';
+      if (emOp !== lastEmberOp) { lastEmberOp = emOp; pizzaEmberGlow.style.opacity = emOp; }
+      const isFl = Boolean(flareActive);
+      if (isFl !== lastEmberFlare) { lastEmberFlare = isFl; pizzaEmberGlow.classList.toggle('is-flare', isFl); }
     }
 
     // 5. Subtle floating motes (soft sun dust by day, warm fireflies / gold diamonds at night & Fever)
@@ -2118,9 +2336,8 @@
     const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
     lastTs = ts;
     sizeCanvas();
-    const rect = canvas.getBoundingClientRect();
-    const w = rect.width;
-    const h = rect.height;
+    const w = stageW;
+    const h = stageH;
     const { cx, cy, ringR, pizzaR } = getStageGeom(w, h);
 
     if (!paused) {
@@ -2133,10 +2350,10 @@
       if (displayScore < score) {
         const step = Math.max(1, Math.ceil((score - displayScore) * Math.min(1, dt * 14)));
         displayScore = Math.min(score, displayScore + step);
-        $('#score-val').textContent = String(displayScore);
+        if (scoreValEl) scoreValEl.textContent = String(displayScore);
       } else if (displayScore > score) {
         displayScore = score;
-        $('#score-val').textContent = String(displayScore);
+        if (scoreValEl) scoreValEl.textContent = String(displayScore);
       }
 
       // Advance ambient motes upward
@@ -2245,144 +2462,46 @@
     const slideX = entryAnim > 0 && entryAnim < 1 ? (1 - easeOut(entryAnim)) * 64 : 0;
     const slideY = exitAnim > 0 ? -easeOut(exitAnim) * 14 : (entryAnim > 0 && entryAnim < 1 ? (1 - easeOut(entryAnim)) * 22 : 0);
 
-    // ALWAYS PURE WHITE (#FFFFFF) radial horseshoe timing gauge — never blends into warm glow!
-    ctx.save();
-    ctx.lineCap = 'round';
-    ctx.shadowColor = dn > 0.5 ? 'rgba(0, 0, 0, 0.45)' : 'rgba(58, 51, 45, 0.28)';
-    ctx.shadowBlur = 9;
-    ctx.shadowOffsetY = 3;
-    ctx.lineWidth = arcW + 5;
-    ctx.strokeStyle = INK;
-    ctx.beginPath();
-    ctx.arc(cx + shakeX, cy, ringR, ARC_START, ARC_START + ARC_SPAN);
-    ctx.stroke();
+    // Static halo + pure-white horseshoe ring + zones live on #oven-static (zero per-frame drawImage!)
+    syncStaticLayer(w, h, cx, cy, ringR, dn);
+    if (staticCanvas) {
+      const stTx = shakeX ? `translate3d(${shakeX.toFixed(1)}px,0,0)` : '';
+      if (stTx !== lastStaticTx) { lastStaticTx = stTx; staticCanvas.style.transform = stTx; }
+    }
 
-    ctx.shadowColor = 'transparent';
-    ctx.lineWidth = arcW;
-    ctx.strokeStyle = '#ffffff';
-    ctx.beginPath();
-    ctx.arc(cx + shakeX, cy, ringR, ARC_START, ARC_START + ARC_SPAN);
-    ctx.stroke();
-
-    if (spec) {
-      // Turn 180° electric cobalt arc
-      if (spec.needsTurn && !turned) {
-        ctx.lineWidth = arcW - 3;
-        ctx.strokeStyle = '#1c86ff';
-        ctx.beginPath();
-        ctx.arc(cx + shakeX, cy, ringR, pToAngle(spec.turnMin), pToAngle(spec.turnMax));
-        ctx.stroke();
-      }
-
-      // Main acceptable / safe arc
-      ctx.lineWidth = arcW - 3;
-      ctx.strokeStyle = spec.hasRiskZone
-        ? '#22b14c'
-        : spec.style === 'bencotta'
-          ? '#e86b1a'
-          : spec.style === 'morbida'
-            ? '#22b14c'
-            : '#ffb81c';
+    // Crisp dark espresso progress trail & golden-rimmed puck (razor clear on #FFFFFF!)
+    if (spec && phase === 'baking' && ringAlpha > 0.02) {
+      ctx.save();
+      ctx.lineCap = 'round';
+      ctx.globalAlpha = ringAlpha;
+      ctx.lineWidth = arcW * 0.44;
+      ctx.strokeStyle = flareActive
+        ? '#d9480f'
+        : (spec.isPendulum && pendulumDir === -1)
+          ? '#6b32d4'
+          : progress > (spec.hasRiskZone ? spec.riskMax : spec.zoneMax) + 0.04
+            ? '#e52421'
+            : '#3b2314';
       ctx.beginPath();
-      ctx.arc(cx + shakeX, cy, ringR, pToAngle(spec.zoneMin), pToAngle(spec.zoneMax));
+      ctx.arc(cx + shakeX, cy, ringR, ARC_START, pToAngle(progress));
       ctx.stroke();
 
-      // Secondary Risk Choice "Croccante ×2" arc with stroked badge
-      if (spec.hasRiskZone) {
-        ctx.strokeStyle = '#ffe047';
-        ctx.lineWidth = arcW + 3;
-        ctx.beginPath();
-        ctx.arc(cx + shakeX, cy, ringR, pToAngle(spec.riskMin), pToAngle(spec.riskMax));
-        ctx.stroke();
-
-        ctx.strokeStyle = '#e52421';
-        ctx.lineWidth = arcW - 1;
-        ctx.beginPath();
-        ctx.arc(cx + shakeX, cy, ringR, pToAngle(spec.riskMin), pToAngle(spec.riskMax));
-        ctx.stroke();
-
-        const ra = pToAngle((spec.riskMin + spec.riskMax) * 0.5);
-        const rx = Math.max(22, Math.min(w - 22, cx + shakeX + Math.cos(ra) * (ringR + 22)));
-        const ry = cy + Math.sin(ra) * (ringR + 22);
-        ctx.save();
-        ctx.fillStyle = '#e52421';
-        ctx.strokeStyle = INK;
-        ctx.lineWidth = 2.2;
-        ctx.beginPath();
-        ctx.roundRect(rx - 17, ry - 11, 34, 22, 10);
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillStyle = '#ffe866';
-        ctx.font = '400 13px "Lilita One", "Fredoka", sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText('×2', rx, ry + 0.5);
-        ctx.restore();
-      } else {
-        // Sweet-spot Perfect notch
-        ctx.strokeStyle = '#1ebe4a';
-        ctx.lineWidth = arcW - 1;
-        ctx.beginPath();
-        ctx.arc(cx + shakeX, cy, ringR, pToAngle(spec.perfMin), pToAngle(spec.perfMax));
-        ctx.stroke();
-
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.48)';
-        ctx.lineWidth = 3.5;
-        ctx.beginPath();
-        ctx.arc(cx + shakeX, cy, ringR + arcW * 0.2, pToAngle(spec.perfMin), pToAngle(spec.perfMax));
-        ctx.stroke();
-      }
-
-      // Pendulum bounce indicator
-      if (spec.isPendulum) {
-        const ea = pToAngle(0.99);
-        const ex = cx + shakeX + Math.cos(ea) * ringR;
-        const ey = cy + Math.sin(ea) * ringR;
-        ctx.save();
-        ctx.fillStyle = '#6b32d4';
-        ctx.strokeStyle = INK;
-        ctx.lineWidth = 2.2;
-        ctx.beginPath();
-        ctx.arc(ex, ey, 8, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-        ctx.restore();
-      }
-
-      // Crisp dark espresso progress trail & golden-rimmed puck (razor clear on #FFFFFF!)
-      if (phase === 'baking' && ringAlpha > 0.02) {
-        ctx.save();
-        ctx.globalAlpha = ringAlpha;
-        ctx.lineWidth = arcW * 0.44;
-        ctx.strokeStyle = flareActive
-          ? '#d9480f'
-          : (spec.isPendulum && pendulumDir === -1)
-            ? '#6b32d4'
-            : progress > (spec.hasRiskZone ? spec.riskMax : spec.zoneMax) + 0.04
-              ? '#e52421'
-              : '#3b2314';
-        ctx.beginPath();
-        ctx.arc(cx + shakeX, cy, ringR, ARC_START, pToAngle(progress));
-        ctx.stroke();
-
-        const a = pToAngle(progress);
-        const nx = cx + shakeX + Math.cos(a) * ringR;
-        const ny = cy + Math.sin(a) * ringR;
-        ctx.fillStyle = (spec.isPendulum && pendulumDir === -1) ? '#6b32d4' : flareActive ? '#ff5722' : '#ffd233';
-        ctx.strokeStyle = '#2b2118';
-        ctx.lineWidth = 3.2;
-        ctx.beginPath();
-        ctx.arc(nx, ny, arcW * 0.72, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
-        ctx.beginPath();
-        ctx.arc(nx - 2.6, ny - 2.6, 2.6, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-      }
+      const a = pToAngle(progress);
+      const nx = cx + shakeX + Math.cos(a) * ringR;
+      const ny = cy + Math.sin(a) * ringR;
+      ctx.fillStyle = (spec.isPendulum && pendulumDir === -1) ? '#6b32d4' : flareActive ? '#ff5722' : '#ffd233';
+      ctx.strokeStyle = '#2b2118';
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      ctx.arc(nx, ny, arcW * 0.72, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+      ctx.beginPath();
+      ctx.arc(nx - 2.6, ny - 2.6, 2.6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
     }
-    ctx.restore();
 
     if (shockwave) {
       ctx.save();
@@ -2395,63 +2514,37 @@
       ctx.restore();
     }
 
-    // Real pizza photo on warm ivory ceramic plate (undisputed hero!)
+    // GPU-composited ceramic plate & HD pizza layer (zero per-frame 2D drawImage or ctx.filter!)
     const rotAngle = (turned ? Math.PI : 0) + (turnAnim > 0 && turnAnim < 1 ? (easeOut(turnAnim) - 1) * Math.PI : 0);
     const puffScale = 1 + Math.min(0.035, progress * 0.038) + (exitAnim > 0 ? Math.sin(Math.min(1, exitAnim) * Math.PI) * 0.04 : 0) + (turnAnim > 0 && turnAnim < 1 ? Math.sin(turnAnim * Math.PI) * 0.07 : 0);
-
-    ctx.save();
-    ctx.translate(cx + shakeX + slideX, cy + slideY);
-    ctx.scale(puffScale, puffScale);
-
-    ctx.beginPath();
-    ctx.arc(0, 0, pizzaR * 1.055, 0, Math.PI * 2);
-    ctx.fillStyle = '#fffdf8';
-    ctx.shadowColor = dn > 0.5 ? 'rgba(0, 0, 0, 0.58)' : 'rgba(34, 26, 18, 0.30)';
-    ctx.shadowBlur = dn > 0.5 ? 28 : 20;
-    ctx.shadowOffsetY = 8;
-    ctx.fill();
-    ctx.shadowColor = 'transparent';
-    ctx.lineWidth = spec?.isVip || fever ? 3.5 : 2;
-    ctx.strokeStyle = spec?.isVip || fever ? '#ffd233' : '#e5ddd0';
-    ctx.stroke();
-
-    // Crisp vivid color curve (NEVER washes out the real Pulcinella pizza colors!)
-    let filterStr = 'brightness(1.01) saturate(1.10) contrast(1.05)';
     const zMax = spec?.hasRiskZone ? spec.riskMax : (spec?.zoneMax || 0.78);
-    if (phase === 'baking') {
-      if (progress < 0.30) {
-        const k = progress / 0.30;
-        filterStr = `brightness(${(1.02 - k * 0.01).toFixed(2)}) saturate(${(1.06 + k * 0.06).toFixed(2)}) contrast(${(1.04 + k * 0.02).toFixed(2)})`;
-      } else if (progress <= zMax + 0.04) {
-        const k = (progress - 0.30) / Math.max(0.1, zMax - 0.26);
-        filterStr = `brightness(${(1.01 - k * 0.01).toFixed(2)}) saturate(${(1.12 + k * 0.06).toFixed(2)}) contrast(${(1.06 + k * 0.04).toFixed(2)})`;
-      } else {
-        const k = Math.min(1, (progress - (zMax + 0.04)) / 0.22);
-        filterStr = `brightness(${(1.0 - k * 0.44).toFixed(2)}) saturate(${(1.18 - k * 0.42).toFixed(2)}) contrast(${(1.10 + k * 0.18).toFixed(2)})`;
-      }
-    }
 
-    ctx.rotate(rotAngle);
-    if (pizzaImg) {
-      ctx.save();
-      ctx.imageSmoothingEnabled = true;
-      ctx.imageSmoothingQuality = 'high';
-      ctx.filter = filterStr;
-      ctx.drawImage(pizzaImg, -pizzaR, -pizzaR, pizzaR * 2, pizzaR * 2);
-      ctx.restore();
+    if (pizzaWrap) {
+      const wrapTx = `translate3d(${(shakeX + slideX).toFixed(1)}px,${slideY.toFixed(1)}px,0) scale(${puffScale.toFixed(4)})`;
+      if (wrapTx !== lastPizzaWrapTx) { lastPizzaWrapTx = wrapTx; pizzaWrap.style.transform = wrapTx; }
     }
-
-    if (progress > zMax + 0.05) {
-      const burnAlpha = Math.min(0.45, (progress - (zMax + 0.05)) * 2.2);
-      const vg = ctx.createRadialGradient(0, 0, pizzaR * 0.52, 0, 0, pizzaR);
-      vg.addColorStop(0, 'rgba(28, 12, 6, 0)');
-      vg.addColorStop(1, `rgba(28, 12, 6, ${burnAlpha.toFixed(3)})`);
-      ctx.fillStyle = vg;
-      ctx.beginPath();
-      ctx.arc(0, 0, pizzaR, 0, Math.PI * 2);
-      ctx.fill();
+    if (pizzaHeroImg) {
+      const rotTx = rotAngle ? `rotate(${rotAngle.toFixed(4)}rad)` : '';
+      if (rotTx !== lastPizzaRotTx) { lastPizzaRotTx = rotTx; pizzaHeroImg.style.transform = rotTx; }
     }
-    ctx.restore();
+    if (pizzaPlateDisc) {
+      const isGold = Boolean(spec?.isVip || fever);
+      const isNight = dn > 0.5;
+      if (isGold !== lastPlateGold) { lastPlateGold = isGold; pizzaPlateDisc.classList.toggle('is-gold', isGold); }
+      if (isNight !== lastPlateNight) { lastPlateNight = isNight; pizzaPlateDisc.classList.toggle('is-night', isNight); }
+    }
+    if (pizzaWarmVeil) {
+      const wOp = (phase === 'baking' && progress > 0.30 && progress <= zMax + 0.04)
+        ? (((progress - 0.30) / Math.max(0.1, zMax - 0.26)) * 0.065).toFixed(3)
+        : '0';
+      if (wOp !== lastWarmOp) { lastWarmOp = wOp; pizzaWarmVeil.style.opacity = wOp; }
+    }
+    if (pizzaBurnVeil) {
+      const bOp = (phase === 'baking' && progress > zMax + 0.04)
+        ? Math.min(0.62, ((progress - (zMax + 0.04)) / 0.22) * 0.62).toFixed(3)
+        : '0';
+      if (bOp !== lastBurnOp) { lastBurnOp = bOp; pizzaBurnVeil.style.opacity = bOp; }
+    }
 
     // Crisp pure-white thermometer pill matching the pure-white timing bar
     const temp = Math.round(180 + Math.min(1, progress) * 250);
@@ -2514,10 +2607,25 @@
     syncPad();
   }
 
-  // Input handlers (tap directly on pizza/stage or CTA pill or Space)
-  const ctaHintBtn = $('#stage-cta-hint');
-  if (ctaHintBtn) ctaHintBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); handleTap(); });
-  canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); handleTap(); });
+  // Single unified tap-anywhere handler (playfield, pizza, bottom info-dock, CTA pill)
+  const appEl = $('#app');
+  if (appEl) {
+    appEl.addEventListener('pointerdown', (e) => {
+      const menu = $('#mode-menu');
+      const btn = $('#mode-btn');
+      if (menu && !menu.hidden) {
+        if (!menu.contains(e.target) && (!btn || !btn.contains(e.target))) {
+          closeModeMenu();
+        }
+        return;
+      }
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (introOpen || paused || phase === 'summary') return;
+      if (e.target.closest('.topbar, #mode-menu, .summary-overlay, button:not(#stage-cta-hint), a')) return;
+      e.preventDefault();
+      handleTap();
+    });
+  }
   const introStartBtn = $('#intro-start-btn');
   if (introStartBtn) introStartBtn.addEventListener('click', dismissIntro);
   document.addEventListener('keydown', (e) => {
@@ -2550,13 +2658,6 @@
     else closeModeMenu();
   }
 
-  document.addEventListener('pointerdown', (e) => {
-    const menu = $('#mode-menu');
-    const btn = $('#mode-btn');
-    if (menu && !menu.hidden && !menu.contains(e.target) && (!btn || !btn.contains(e.target))) {
-      closeModeMenu();
-    }
-  });
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') closeModeMenu();
   });
