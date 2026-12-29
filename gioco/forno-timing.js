@@ -99,7 +99,7 @@
     { id: 'turn_ok', text: 'Gira 1 pizza a 180°', target: 1, reward: 200 },
     { id: 'risk_hit', text: 'Prendi una Croccante ×2', target: 1, reward: 300 },
     { id: 'vip_ok', text: 'Sforna una Pizza VIP', target: 1, reward: 350 },
-    { id: 'fever_on', text: 'Accendi Febbre 430°', target: 1, reward: 300 }
+    { id: 'fever_on', text: 'Attiva Streak ×2', target: 1, reward: 300 }
   ];
 
   // Deterministic PRNG for daily challenge
@@ -1355,7 +1355,7 @@
       d.classList.toggle('is-lit', !fever && idx < litCount);
       d.classList.toggle('is-fever', fever);
     });
-    $('#streak-label').textContent = fever ? 'Febbre ×2' : shieldEarned ? 'Febbre' : `Scudo ${Math.min(5, totalPerfects)}/5`;
+    $('#streak-label').textContent = (fever || shieldEarned) ? 'Streak' : `Scudo ${Math.min(5, totalPerfects)}/5`;
 
     $('#best-line').textContent = mode === 'daily' ? `Oggi: ${currentBest()}` : `Record: ${bestEndless}`;
 
@@ -1835,7 +1835,7 @@
         syncMusicMood();
         audio.feverOn();
         bumpMission('fever_on');
-        extra += ' · FEBBRE ×2!';
+        extra += ' · STREAK ×2!';
       } else {
         audio.perfect(combo, tier);
       }
