@@ -4,6 +4,8 @@
   const $ = (s) => document.querySelector(s);
   const PREVIEWS = window.PULCINELLA_RECIPE_PREVIEWS || {};
   const asset = (file) => `../componi/assets/${file}`;
+  const hdPizzaSrc = (id) => `pizzas/${id}.webp`;
+  let introOpen = true;
 
   const HEART_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/></svg>';
   const CHECK_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.2 4.2L19 7"/></svg>';
@@ -914,9 +916,9 @@
 
   function getStageGeom(w, h) {
     const cx = w * 0.5;
-    const cy = h * 0.5;
-    const ringR = Math.min(w * 0.432, h * 0.415);
-    const pizzaR = ringR * 0.805;
+    const ringR = Math.min(w * 0.415, h * 0.375);
+    const cy = Math.max(ringR + 18, h * 0.475);
+    const pizzaR = ringR * 0.825;
     return { cx, cy, ringR, pizzaR };
   }
 
@@ -950,7 +952,7 @@
 
   function sizeCanvas() {
     const rect = canvas.getBoundingClientRect();
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const dpr = Math.min(3, window.devicePixelRatio || 1);
     const w = Math.max(1, Math.round(rect.width * dpr));
     const h = Math.max(1, Math.round(rect.height * dpr));
     if (canvas.width !== w || canvas.height !== h) {
@@ -1179,63 +1181,56 @@
   }
 
   function syncPad() {
-    const pad = $('#tap-pad');
-    const main = $('#pad-main');
-    const sub = $('#pad-sub');
+    const cta = $('#stage-cta-hint');
     const hint = $('#cook-hint');
 
-    pad.className = 'tap-pad';
-    hint.hidden = true;
-    hint.className = 'cook-hint';
+    if (hint) {
+      hint.hidden = true;
+      hint.className = 'cook-hint';
+    }
+    if (!cta) return;
+    cta.className = 'stage-cta-hint';
+    cta.hidden = false;
 
     if (phase === 'idle') {
-      pad.classList.add('is-idle');
-      main.textContent = 'Inforna la pizza';
-      sub.textContent = 'Un solo tap al momento giusto';
+      cta.classList.add('is-idle');
+      cta.textContent = 'Tocca per infornare';
       return;
     }
 
     if (phase === 'baking') {
       if (spec.needsTurn && !turned) {
-        pad.classList.add('is-turn');
-        main.textContent = 'GIRA 180°!';
-        sub.textContent = 'Primo tap nel settore blu';
-        hint.hidden = false;
-        hint.classList.add('is-turn');
-        hint.textContent = 'Primo tap: gira la pizza a 180°';
+        cta.classList.add('is-turn');
+        cta.textContent = 'Gira a 180°!';
+        if (hint) {
+          hint.hidden = false;
+          hint.classList.add('is-turn');
+          hint.textContent = 'Primo tap: gira la pizza a 180°';
+        }
       } else if (spec.hasRiskZone && progress >= spec.riskMin && progress <= spec.riskMax) {
-        pad.classList.add('is-hot');
-        main.textContent = 'CROCCANTE ×2!';
-        sub.textContent = 'Rischio massimo, premio doppio';
+        cta.classList.add('is-hot');
+        cta.textContent = 'Croccante ×2! Tocca!';
       } else if (progress >= spec.perfMin && progress <= spec.perfMax && ringAlpha > 0.35 && !spec.hasRiskZone) {
-        pad.classList.add('is-golden');
-        main.textContent = 'ORA! SFORNA!';
-        sub.textContent = 'Esattamente sulla tacca Perfetta';
+        cta.classList.add('is-golden');
+        cta.textContent = 'Ora! Sforna!';
       } else if (progress >= spec.zoneMin && progress <= spec.zoneMax && ringAlpha > 0.35) {
-        pad.classList.add('is-hot');
-        main.textContent = spec.hasRiskZone ? 'SFORNA (SICURA)' : 'SFORNA ORA!';
-        sub.textContent = spec.hasRiskZone ? 'Oppure aspetta Croccante ×2 più avanti' : 'Nella zona dorata';
+        cta.classList.add('is-hot');
+        cta.textContent = spec.hasRiskZone ? 'Sforna (sicura)' : 'Sforna ora!';
       } else {
-        pad.classList.add('is-bake');
-        main.textContent = 'SFORNA';
-        sub.textContent = spec.isPendulum
-          ? (pendulumDir === 1 ? 'Pendolo: andata (+50 coraggio)' : 'Pendolo: ritorno!')
-          : spec.mechanic === 'blind' && progress > spec.blindFadeStart
-            ? 'Forno a occhio: segui colore e fuoco'
-            : 'Aspetta la zona dorata';
+        cta.textContent = 'Tocca per sfornare';
       }
 
-      if (spec.hasRiskZone && !hint.textContent.includes('Gira')) {
+      if (spec.hasRiskZone && hint && !hint.textContent.includes('Gira')) {
         hint.hidden = false;
         hint.textContent = 'Sicura (verde) o Croccante ×2 (rosso)';
-      } else if (spec.isPendulum) {
+      } else if (spec.isPendulum && hint) {
         hint.hidden = false;
-        hint.textContent = pendulumDir === 1 ? 'Pendolo: rimbalza a fine corsa (+50 andata)' : 'Ritorno: ultima occasione!';
-      } else if (flareActive && (!spec.needsTurn || turned)) {
+        hint.textContent = pendulumDir === 1 ? 'Pendolo: andata (+50 coraggio)' : 'Ritorno: ultima occasione!';
+      } else if (flareActive && (!spec.needsTurn || turned) && hint) {
         hint.hidden = false;
         hint.classList.add('is-flare');
         hint.textContent = 'Fiammata! Anticipa lo sfornamento';
-      } else if (spec.mechanic === 'blind' && progress >= spec.blindFadeStart - 0.06) {
+      } else if (spec.mechanic === 'blind' && progress >= spec.blindFadeStart - 0.06 && hint) {
         hint.hidden = false;
         hint.classList.add('is-blind');
         hint.textContent = 'Forno a occhio: segui il colore della crosta';
@@ -1243,8 +1238,7 @@
       return;
     }
 
-    main.textContent = 'In arrivo…';
-    sub.textContent = 'Prossima pizza sul palino';
+    cta.hidden = true;
   }
 
   function showVerdict(title, sub, kind = '') {
@@ -1454,9 +1448,13 @@
     entryAnim = 0;
     $('#verdict-pill').hidden = true;
     syncMusicMood();
-    pizzaImg = PREVIEWS[spec.pizzaId] ? await loadImg(asset(PREVIEWS[spec.pizzaId])) : null;
-    if (mode === 'daily' && dailyDeck[lvl] && PREVIEWS[dailyDeck[lvl].pizzaId]) {
-      loadImg(asset(PREVIEWS[dailyDeck[lvl].pizzaId]));
+    try {
+      pizzaImg = await loadImg(hdPizzaSrc(spec.pizzaId));
+    } catch {
+      pizzaImg = PREVIEWS[spec.pizzaId] ? await loadImg(asset(PREVIEWS[spec.pizzaId])) : null;
+    }
+    if (mode === 'daily' && dailyDeck[lvl]) {
+      loadImg(hdPizzaSrc(dailyDeck[lvl].pizzaId)).catch(() => {});
     }
     updateHud();
     if (!raf) { lastTs = performance.now(); raf = requestAnimationFrame(loop); }
@@ -1883,7 +1881,7 @@
     lastSub = '';
     verdictTier = '';
     floatingTexts = [];
-    paused = false;
+    paused = introOpen;
     phase = 'idle';
     runElapsedSec = 0;
     forcedDayNight = null;
@@ -1985,8 +1983,8 @@
     if (patuSvgEls.bellL && patuSvgEls.bellR) {
       const amp = fever ? 11 : (phase === 'resolve' && verdictTier !== 'miss' ? 7 : 0);
       const deg = amp ? (Math.sin(ts * 0.011) * amp).toFixed(1) : '0';
-      patuSvgEls.bellL.setAttribute('transform', `translate(308,202) rotate(${deg})`);
-      patuSvgEls.bellR.setAttribute('transform', `translate(328,202) rotate(${-Number(deg)})`);
+      patuSvgEls.bellL.setAttribute('transform', `translate(308,132) rotate(${deg})`);
+      patuSvgEls.bellR.setAttribute('transform', `translate(328,132) rotate(${-Number(deg)})`);
     }
   }
 
@@ -2406,40 +2404,38 @@
     ctx.scale(puffScale, puffScale);
 
     ctx.beginPath();
-    ctx.arc(0, 0, pizzaR * 1.07, 0, Math.PI * 2);
+    ctx.arc(0, 0, pizzaR * 1.055, 0, Math.PI * 2);
     ctx.fillStyle = '#fffdf8';
-    ctx.shadowColor = dn > 0.5 ? 'rgba(0, 0, 0, 0.62)' : 'rgba(34, 26, 18, 0.36)';
-    ctx.shadowBlur = dn > 0.5 ? 32 : 24;
-    ctx.shadowOffsetY = 9;
+    ctx.shadowColor = dn > 0.5 ? 'rgba(0, 0, 0, 0.58)' : 'rgba(34, 26, 18, 0.30)';
+    ctx.shadowBlur = dn > 0.5 ? 28 : 20;
+    ctx.shadowOffsetY = 8;
     ctx.fill();
     ctx.shadowColor = 'transparent';
-    ctx.lineWidth = spec?.isVip || fever ? 3.5 : 2.2;
+    ctx.lineWidth = spec?.isVip || fever ? 3.5 : 2;
     ctx.strokeStyle = spec?.isVip || fever ? '#ffd233' : '#e5ddd0';
     ctx.stroke();
 
-    // Subtle crisp ceramic rim highlight to lift pizza plate forward in 3D
-    ctx.beginPath();
-    ctx.arc(0, 0, pizzaR * 1.035, 0, Math.PI * 2);
-    ctx.lineWidth = 1.5;
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
-    ctx.stroke();
-
-    let filterStr = 'none';
+    // Crisp vivid color curve (NEVER washes out the real Pulcinella pizza colors!)
+    let filterStr = 'brightness(1.01) saturate(1.10) contrast(1.05)';
     const zMax = spec?.hasRiskZone ? spec.riskMax : (spec?.zoneMax || 0.78);
-    if (progress < 0.32) {
-      const k = progress / 0.32;
-      filterStr = `brightness(${(1.09 - k * 0.06).toFixed(2)}) saturate(${(0.76 + k * 0.22).toFixed(2)}) contrast(${(0.92 + k * 0.08).toFixed(2)})`;
-    } else if (progress <= zMax + 0.04) {
-      const k = (progress - 0.32) / Math.max(0.1, zMax - 0.28);
-      filterStr = `brightness(${(1.03 - k * 0.03).toFixed(2)}) saturate(${(0.98 + k * 0.14).toFixed(2)}) contrast(${(1.0 + k * 0.06).toFixed(2)})`;
-    } else {
-      const k = Math.min(1, (progress - (zMax + 0.04)) / 0.22);
-      filterStr = `brightness(${(1.0 - k * 0.44).toFixed(2)}) saturate(${(1.12 - k * 0.4).toFixed(2)}) contrast(${(1.06 + k * 0.2).toFixed(2)})`;
+    if (phase === 'baking') {
+      if (progress < 0.30) {
+        const k = progress / 0.30;
+        filterStr = `brightness(${(1.02 - k * 0.01).toFixed(2)}) saturate(${(1.06 + k * 0.06).toFixed(2)}) contrast(${(1.04 + k * 0.02).toFixed(2)})`;
+      } else if (progress <= zMax + 0.04) {
+        const k = (progress - 0.30) / Math.max(0.1, zMax - 0.26);
+        filterStr = `brightness(${(1.01 - k * 0.01).toFixed(2)}) saturate(${(1.12 + k * 0.06).toFixed(2)}) contrast(${(1.06 + k * 0.04).toFixed(2)})`;
+      } else {
+        const k = Math.min(1, (progress - (zMax + 0.04)) / 0.22);
+        filterStr = `brightness(${(1.0 - k * 0.44).toFixed(2)}) saturate(${(1.18 - k * 0.42).toFixed(2)}) contrast(${(1.10 + k * 0.18).toFixed(2)})`;
+      }
     }
 
     ctx.rotate(rotAngle);
     if (pizzaImg) {
       ctx.save();
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
       ctx.filter = filterStr;
       ctx.drawImage(pizzaImg, -pizzaR, -pizzaR, pizzaR * 2, pizzaR * 2);
       ctx.restore();
@@ -2480,7 +2476,7 @@
     for (const pt of particles) {
       const t = pt.age / pt.life;
       ctx.save();
-      ctx.globalAlpha = pt.kind === 'steam' ? Math.sin(t * Math.PI) * 0.55 : Math.max(0, 1 - t);
+      ctx.globalAlpha = pt.kind === 'steam' ? Math.sin(t * Math.PI) * 0.28 : Math.max(0, 1 - t);
       ctx.fillStyle = pt.color;
       ctx.beginPath();
       ctx.arc(pt.x, pt.y, pt.kind === 'steam' ? pt.r * (0.7 + t * 0.8) : pt.r, 0, Math.PI * 2);
@@ -2507,13 +2503,28 @@
     raf = requestAnimationFrame(loop);
   }
 
-  // Input handlers
-  $('#tap-pad').addEventListener('pointerdown', (e) => { e.preventDefault(); handleTap(); });
+  function dismissIntro() {
+    if (!introOpen) return;
+    introOpen = false;
+    const ov = $('#intro-overlay');
+    if (ov) ov.hidden = true;
+    paused = false;
+    audio.unlock();
+    if (audio.isMusicOn() && !audio.isMusicPlaying()) audio.startMusic(computeMusicMood());
+    syncPad();
+  }
+
+  // Input handlers (tap directly on pizza/stage or CTA pill or Space)
+  const ctaHintBtn = $('#stage-cta-hint');
+  if (ctaHintBtn) ctaHintBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); handleTap(); });
   canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); handleTap(); });
+  const introStartBtn = $('#intro-start-btn');
+  if (introStartBtn) introStartBtn.addEventListener('click', dismissIntro);
   document.addEventListener('keydown', (e) => {
     if (e.code === 'Space' && !e.repeat) {
       e.preventDefault();
-      handleTap();
+      if (introOpen) dismissIntro();
+      else handleTap();
     }
   });
 
@@ -2613,7 +2624,8 @@
 
   window.Forno430Game = {
     ready: true,
-    version: 'v10',
+    version: 'v11',
+    dismissIntro,
     start: startRun,
     setMode: (m) => startRun(m),
     openModeMenu,
@@ -2680,7 +2692,11 @@
       const r = canvas.getBoundingClientRect();
       const geom = getStageGeom(r.width || 390, r.height || 500);
       return {
-        version: 'v10',
+        version: 'v11',
+        introOpen,
+        pizzaNaturalWidth: pizzaImg ? pizzaImg.naturalWidth : 0,
+        pizzaNaturalHeight: pizzaImg ? pizzaImg.naturalHeight : 0,
+        pizzaSrc: pizzaImg ? (pizzaImg.getAttribute('src') || pizzaImg.src) : '',
         clockHours: Number((((getSalentoClockHours() % 24) + 24) % 24).toFixed(2)),
         clockTimeLabel: formatClockLabel(getSalentoClockHours()),
         totalPizzas: PIZZAS.length,

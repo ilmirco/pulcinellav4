@@ -44,8 +44,6 @@
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
-.brand-mini { text-decoration: none; cursor: pointer; }
-
 * {
   box-sizing: border-box;
   -webkit-tap-highlight-color: transparent;
@@ -110,6 +108,8 @@ body {
 }
 
 .brand-mini {
+  text-decoration: none;
+  cursor: pointer;
   flex-shrink: 0;
   display: flex;
   align-items: center;
@@ -314,46 +314,182 @@ body {
   flex-direction: column;
 }
 
-/* Floating pure-white signboard HUD over open Patù sky */
-.hud {
+/* Compact single-row status strip at top of playfield */
+.status-strip {
   position: relative;
   z-index: 8;
-  margin: 7px 11px 0;
-  padding: 7px 12px;
-  border-radius: 16px;
+  margin: 6px 11px 0;
+  padding: 5px 11px;
+  border-radius: 14px;
   background: #ffffff;
-  border: 2.5px solid var(--slate);
-  box-shadow: 0 4px 0 #c5beb2, 0 10px 20px -12px rgba(42, 38, 34, 0.34);
+  border: 2.2px solid var(--slate);
+  box-shadow: 0 3px 0 #c5beb2, 0 8px 16px -10px rgba(42, 38, 34, 0.3);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
   flex-shrink: 0;
+}
+
+.status-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+/* Info card moved to bottom wood counter */
+.info-dock {
+  position: relative;
+  z-index: 10;
+  background:
+    repeating-linear-gradient(180deg, rgba(255, 244, 224, 0.14) 0 9px, rgba(92, 66, 38, 0.05) 9px 18px),
+    linear-gradient(180deg, #d9be96 0%, #ba996b 100%);
+  border-top: 2.5px solid var(--slate);
+  padding: 8px 12px max(12px, env(safe-area-inset-bottom));
+  flex-shrink: 0;
+}
+
+.info-card {
+  padding: 8px 12px 9px;
+  border-radius: 16px;
+  background: #ffffff;
+  border: 2.5px solid var(--slate);
+  box-shadow: 0 4px 0 #9f8460, 0 10px 20px -12px rgba(42, 38, 34, 0.34);
   transition: box-shadow 180ms ease;
 }
 
-.hud.is-vip {
-  background: #ffffff;
+.info-dock.is-vip .info-card {
   box-shadow: 0 0 0 3px rgba(255, 210, 51, 0.85), 0 4px 0 #c99212;
 }
 
-.hud.is-fever {
-  background: #ffffff;
+.info-dock.is-fever .info-card {
   animation: fever-hud 0.9s ease-in-out infinite alternate;
 }
 
 @keyframes fever-hud {
-  from { box-shadow: 0 4px 0 #c5beb2, 0 0 0 2px rgba(255, 210, 51, 0.55); }
+  from { box-shadow: 0 4px 0 #9f8460, 0 0 0 2px rgba(255, 210, 51, 0.55); }
   to { box-shadow: 0 4px 0 #c99212, 0 0 0 4px rgba(255, 216, 68, 0.9); }
 }
 
-.hud-left { min-width: 0; }
+.info-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.dock-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 7px;
+}
+
+.stage-cta-hint {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 8;
+  padding: 7px 16px;
+  border-radius: 999px;
+  border: 2px solid var(--slate);
+  background: #ffffff;
+  box-shadow: 0 3px 0 var(--slate), 0 8px 18px -8px rgba(0, 0, 0, 0.3);
+  font: 700 12.5px/1 var(--ui);
+  color: var(--slate-dark);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 120ms var(--ease-out), background-color 140ms ease;
+}
+.stage-cta-hint:active { transform: translateX(-50%) scale(0.96); }
+.stage-cta-hint.is-idle {
+  background: linear-gradient(180deg, #34d25f 0%, #179436 100%);
+  color: #ffffff;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.35);
+}
+.stage-cta-hint.is-turn { background: #d8edff; color: #092c5c; }
+.stage-cta-hint.is-hot { background: #ffe49c; color: #4f2000; }
+.stage-cta-hint.is-golden { background: linear-gradient(180deg, #ffe969 0%, #f59b00 100%); color: #3a2208; }
+.stage-cta-hint[hidden] { display: none !important; }
+
+/* Pop-up breve di istruzioni all'avvio */
+.summary-overlay.intro-overlay {
+  z-index: 40;
+  padding: 20px 18px;
+  background: rgba(24, 20, 18, 0.48);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+.summary-overlay.intro-overlay[hidden] { display: none !important; }
+
+.intro-card {
+  position: relative;
+  width: 100%;
+  max-width: 332px;
+  background: #fffdf8;
+  border: 3px solid var(--slate-dark);
+  border-radius: 22px;
+  overflow: hidden;
+  padding: 0 18px 18px;
+  text-align: center;
+  box-shadow: 0 7px 0 var(--slate-dark), 0 24px 48px -12px rgba(0, 0, 0, 0.45);
+  animation: mode-pop 220ms var(--ease-out);
+}
+.intro-card .sum-tricolore {
+  margin: 0 -18px 14px;
+}
+.intro-title {
+  margin: 4px 0 6px;
+  font: 400 32px/1 var(--display);
+  color: #1a6b2a;
+  letter-spacing: 0.01em;
+}
+.intro-lead {
+  margin: 0 auto 14px;
+  font: 600 13.5px/1.35 var(--ui);
+  color: #4f473e;
+  max-width: 28ch;
+}
+.intro-steps {
+  list-style: none;
+  margin: 0 0 16px;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+  text-align: left;
+}
+.intro-steps li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: #f5f1e8;
+  border: 1.5px solid #dfd7c7;
+  font: 500 12.5px/1.3 var(--ui);
+  color: #2b241e;
+}
+.step-num {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #1a6b2a;
+  color: #ffffff;
+  font: 400 13px/1 var(--display);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
 
 .level-row {
   display: flex;
   align-items: center;
   gap: 5px;
-  margin-bottom: 3px;
   flex-wrap: wrap;
 }
 
@@ -1360,16 +1496,15 @@ body {
 
 /* Compact small-phone height (360×740 zero vertical scroll, keeping official 64px header / 52px logo) */
 @media (max-height: 760px) {
-  .hud { margin-top: 5px; padding: 5px 10px; }
-  .pizza-name { font-size: 20px; }
+  .status-strip { margin-top: 5px; padding: 4px 10px; }
   .score-val { font-size: 20px; }
   .mission-bar { margin-top: 4px; padding: 3.5px 9px; }
-  .pad-meta { margin-bottom: 5px; }
+  .info-dock { padding: 6px 10px max(8px, env(safe-area-inset-bottom)); }
+  .info-card { padding: 6px 10px 7px; }
+  .pizza-name { font-size: 20px; }
+  .dock-meta { margin-top: 5px; }
   .rank-pill, .best-line, .style-pill { padding: 3px 7px; font-size: 10.5px; }
-  .tap-pad { min-height: 58px; padding: 6px 12px; }
-  .pad-main { font-size: 19px; }
-  .pad-sub { font-size: 11px; }
-  .pad-dock { padding: 6px 10px max(8px, env(safe-area-inset-bottom)); }
+  .stage-cta-hint { bottom: 8px; padding: 6px 13px; font-size: 11.5px; }
   .summary-card { max-width: 326px; margin-top: 24px; }
   .sum-ribbon-wrap { margin: 0 -8px 0; }
   .sum-title { font-size: 20px; padding: 7px 10px; }

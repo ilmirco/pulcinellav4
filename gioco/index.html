@@ -9,7 +9,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
   <title>Sforna! · Pizzeria Pulcinella</title>
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="forno-timing.css?v=20261228">
+  <link rel="stylesheet" href="forno-timing.css?v=20261228-v11">
 </head>
 <body>
   <div class="f430-shell" id="app">
@@ -156,37 +156,37 @@
             <rect x="252" y="476" width="22" height="4" fill="#CFC7B9"/>
           </g>
 
-          <!-- Iconic Square Campanile of Patù (lifted cleanly above the enlarged pizza ring!) -->
+          <!-- Iconic Square Campanile of Patù (lifted high-right so clock NEVER overlaps pizza or mission bar!) -->
           <g id="patu-campanile">
-            <polygon points="346,182 356,188 356,502 346,502" fill="#CCB690" stroke="#8E7B5D" stroke-width="1"/>
-            <rect x="290" y="180" width="56" height="322" fill="#E6D2AE" stroke="#8E7B5D" stroke-width="1.3"/>
-            <rect x="290" y="180" width="7" height="322" fill="#DAC39C" stroke="#9C8766" stroke-width="0.7"/>
-            <rect x="339" y="180" width="7" height="322" fill="#D2B98F" stroke="#9C8766" stroke-width="0.7"/>
+            <polygon points="346,112 356,118 356,502 346,502" fill="#CCB690" stroke="#8E7B5D" stroke-width="1"/>
+            <rect x="290" y="110" width="56" height="392" fill="#E6D2AE" stroke="#8E7B5D" stroke-width="1.3"/>
+            <rect x="290" y="110" width="7" height="392" fill="#DAC39C" stroke="#9C8766" stroke-width="0.7"/>
+            <rect x="339" y="110" width="7" height="392" fill="#D2B98F" stroke="#9C8766" stroke-width="0.7"/>
 
             <!-- Flat-topped parapet cornice (NO pointy roof, NO cross) -->
-            <rect x="286" y="176" width="64" height="7" rx="1" fill="#D2B98F" stroke="#826F50" stroke-width="1.2"/>
-            <rect x="293" y="173" width="50" height="4" rx="1" fill="#E3CEAA" stroke="#8E7B5D" stroke-width="0.9"/>
+            <rect x="286" y="106" width="64" height="7" rx="1" fill="#D2B98F" stroke="#826F50" stroke-width="1.2"/>
+            <rect x="293" y="103" width="50" height="4" rx="1" fill="#E3CEAA" stroke="#8E7B5D" stroke-width="0.9"/>
 
-            <!-- Horizontal molded stone cornices dividing 3 tiers -->
-            <rect x="286" y="232" width="64" height="6" rx="1" fill="#C9B088" stroke="#826F50" stroke-width="1"/>
-            <rect x="286" y="302" width="64" height="6" rx="1" fill="#C9B088" stroke="#826F50" stroke-width="1"/>
-            <rect x="286" y="394" width="64" height="6" rx="1" fill="#C9B088" stroke="#826F50" stroke-width="1"/>
+            <!-- Horizontal molded stone cornices dividing tiers -->
+            <rect x="286" y="158" width="64" height="6" rx="1" fill="#C9B088" stroke="#826F50" stroke-width="1"/>
+            <rect x="286" y="218" width="64" height="6" rx="1" fill="#C9B088" stroke="#826F50" stroke-width="1"/>
+            <rect x="286" y="346" width="64" height="6" rx="1" fill="#C9B088" stroke="#826F50" stroke-width="1"/>
 
             <!-- Top tier: BIFORA (2 side-by-side arched openings with 2 swinging bronze bells) -->
-            <path d="M301 226 L301 198 A7 7 0 0 1 315 198 L315 226 Z" fill="#413830" stroke="#9C8766" stroke-width="1"/>
-            <path d="M321 226 L321 198 A7 7 0 0 1 335 198 L335 226 Z" fill="#413830" stroke="#9C8766" stroke-width="1"/>
-            <rect x="315" y="192" width="6" height="34" fill="#DFC8A0" stroke="#9C8766" stroke-width="0.6"/>
-            <g id="bell-left" transform="translate(308,202)">
+            <path d="M301 154 L301 128 A7 7 0 0 1 315 128 L315 154 Z" fill="#413830" stroke="#9C8766" stroke-width="1"/>
+            <path d="M321 154 L321 128 A7 7 0 0 1 335 128 L335 154 Z" fill="#413830" stroke="#9C8766" stroke-width="1"/>
+            <rect x="315" y="122" width="6" height="32" fill="#DFC8A0" stroke="#9C8766" stroke-width="0.6"/>
+            <g id="bell-left" transform="translate(308,132)">
               <path d="M-4 10 Q-4 0 0 0 Q4 0 4 10 L5.5 15 L-5.5 15 Z" fill="#7D6242" stroke="#423322" stroke-width="0.7"/>
               <circle cx="0" cy="16" r="1.4" fill="#423322"/>
             </g>
-            <g id="bell-right" transform="translate(328,202)">
+            <g id="bell-right" transform="translate(328,132)">
               <path d="M-4 10 Q-4 0 0 0 Q4 0 4 10 L5.5 15 L-5.5 15 Z" fill="#7D6242" stroke="#423322" stroke-width="0.7"/>
               <circle cx="0" cy="16" r="1.4" fill="#423322"/>
             </g>
 
-            <!-- Middle tier: REAL WORKING ROUND WHITE CLOCK FACE (hands rotate with Day/Night!) -->
-            <g id="patu-clock" transform="translate(318,246)">
+            <!-- Middle tier: REAL WORKING ROUND WHITE CLOCK FACE (always clear above-right of pizza ring!) -->
+            <g id="patu-clock" transform="translate(318,188)">
               <circle cx="0" cy="0" r="15.5" fill="#C9B088" stroke="#826F50" stroke-width="1.2"/>
               <circle cx="0" cy="0" r="13" fill="#FFFDF6" stroke="#5A4E42" stroke-width="1.2"/>
               <g stroke="#2F261F" stroke-width="1.2" stroke-linecap="round">
@@ -369,10 +369,10 @@
           <circle cx="168" cy="326" r="6.2" fill="#FFCA5C" opacity="0.58"/>
           <circle cx="246" cy="320" r="6.2" fill="#FFCA5C" opacity="0.58"/>
           <!-- Clock gentle warm glow (crisp hands stay legible!) -->
-          <circle cx="318" cy="246" r="22" fill="url(#patu-clock-glow)"/>
+          <circle cx="318" cy="188" r="22" fill="url(#patu-clock-glow)"/>
           <!-- Soft warm glow inside bifora bell arches -->
-          <path d="M301 226 L301 198 A7 7 0 0 1 315 198 L315 226 Z" fill="#FFD166" opacity="0.28"/>
-          <path d="M321 226 L321 198 A7 7 0 0 1 335 198 L335 226 Z" fill="#FFD166" opacity="0.28"/>
+          <path d="M301 154 L301 128 A7 7 0 0 1 315 128 L315 154 Z" fill="#FFD166" opacity="0.28"/>
+          <path d="M321 154 L321 128 A7 7 0 0 1 335 128 L335 154 Z" fill="#FFD166" opacity="0.28"/>
           <!-- Warm golden globe streetlamp halos -->
           <circle cx="116" cy="445" r="34" fill="url(#patu-lamp-glow)"/>
           <circle cx="330" cy="449" r="36" fill="url(#patu-lamp-glow)"/>
@@ -386,65 +386,78 @@
         </g>
       </svg>
 
-      <!-- Proposta B — Pure White Signboard HUD (subito sotto l'header!) -->
-      <section class="hud" id="hud" aria-live="polite">
-        <div class="hud-left">
-          <div class="level-row">
-            <span class="level-badge" id="level-badge">Livello 1</span>
-            <span class="mech-chip" id="mech-chip">Riscaldamento</span>
-          </div>
-          <h1 class="pizza-name" id="pizza-name">Margherita</h1>
-        </div>
-        <div class="hud-right">
+      <!-- Ultra-compact Top Status Strip: lives, shield, fever dots + score -->
+      <div class="status-strip" aria-live="polite">
+        <div class="status-left">
           <div class="lives-row">
             <span class="shield-icon" id="shield-icon" hidden title="Salva-crosta attivo: assorbe 1 errore" aria-label="Salva-crosta attivo">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 4.5 5.5v6c0 5 3.3 9 7.5 10 4.2-1 7.5-5 7.5-10v-6L12 2.5Z"/></svg>
             </span>
             <div class="hearts" id="hearts" aria-label="Vite"></div>
           </div>
-          <div class="score-line">
-            <span class="fever-chip" id="fever-chip" hidden>Febbre ×2</span>
-            <span class="combo-chip" id="combo-chip" hidden>×2</span>
-            <strong class="score-val" id="score-val">0</strong>
-          </div>
           <div class="streak-dots" id="streak-dots" aria-label="Carica Febbre 430°" title="3 Perfette di fila: Febbre ×2 · 5 totali: Salva-crosta">
             <span class="sdot"></span><span class="sdot"></span><span class="sdot"></span>
             <span class="slabel" id="streak-label">Febbre</span>
           </div>
         </div>
-      </section>
+        <div class="score-line">
+          <span class="fever-chip" id="fever-chip" hidden>Febbre ×2</span>
+          <span class="combo-chip" id="combo-chip" hidden>×2</span>
+          <strong class="score-val" id="score-val">0</strong>
+        </div>
+      </div>
 
-      <!-- Proposta A — Two-Tone Green Quest Strip -->
+      <!-- Compact Two-Tone Green Quest Strip -->
       <div class="mission-bar" id="mission-bar" aria-live="polite">
         <div class="mission-fill" id="mission-fill" aria-hidden="true"></div>
         <span class="mission-text" id="mission-text">Sfida: 2 Perfette di fila</span>
         <span class="mission-badge" id="mission-badge">0/2 · +250</span>
       </div>
 
-      <!-- Stage centrale: lucine di festa, nuvole, pizza reale protagonista & barra bianca pura (#FFFFFF) -->
+      <!-- Stage centrale: pizza HD alzata verso l'alto, orologio di Patù libero -->
       <main class="stage" id="stage">
-        <canvas id="oven-canvas" aria-label="Quadrante cottura forno a legna"></canvas>
+        <canvas id="oven-canvas" aria-label="Quadrante cottura forno a legna. Tocca la pizza per infornare o sfornare."></canvas>
         <div class="verdict-pill" id="verdict-pill" hidden>
           <strong id="verdict-title">PERFETTA!</strong>
           <span id="verdict-sub">+150 pt</span>
         </div>
         <div class="cook-hint" id="cook-hint" hidden>Gira la pizza a 180°</div>
+        <button class="stage-cta-hint is-idle" id="stage-cta-hint" type="button">Tocca per infornare</button>
       </main>
     </div>
 
-    <!-- Proposta B — Pale-Oak Wood Counter & Candy-Crush Action Pad -->
-    <section class="pad-dock">
-      <div class="pad-meta">
-        <div class="meta-left">
-          <span class="rank-pill" id="rank-pill">Apprendista</span>
-          <span class="best-line" id="best-line">Record: 0</span>
+    <!-- Pale-Oak Wood Counter inferiore con Livello + Nome Pizza (al posto della barra "Inforna") -->
+    <section class="info-dock" id="hud" aria-live="polite">
+      <div class="info-card">
+        <div class="info-top-row">
+          <div class="level-row">
+            <span class="level-badge" id="level-badge">Livello 1</span>
+            <span class="mech-chip" id="mech-chip">Riscaldamento</span>
+          </div>
+          <span class="style-pill" id="style-pill">Dorata</span>
         </div>
-        <span class="style-pill" id="style-pill">Dorata</span>
+        <h1 class="pizza-name" id="pizza-name">Margherita</h1>
       </div>
-      <button class="tap-pad is-idle" id="tap-pad" type="button">
-        <span class="pad-main" id="pad-main">Inforna la pizza</span>
-        <span class="pad-sub" id="pad-sub">Un solo tap al momento giusto per la cottura perfetta</span>
-      </button>
+      <div class="dock-meta">
+        <span class="rank-pill" id="rank-pill">Apprendista</span>
+        <span class="best-line" id="best-line">Record: 0</span>
+      </div>
+    </section>
+
+    <!-- Pop-up breve di istruzioni mostrato solo all'avvio del gioco -->
+    <section class="summary-overlay intro-overlay" id="intro-overlay" role="dialog" aria-modal="true" aria-labelledby="intro-title">
+      <div class="intro-card">
+        <div class="sum-tricolore" aria-hidden="true"></div>
+        <span class="sum-kicker">Pizzeria Pulcinella</span>
+        <h2 class="intro-title" id="intro-title">Sforna!</h2>
+        <p class="intro-lead">Un solo tap al momento giusto per la cottura perfetta.</p>
+        <ol class="intro-steps">
+          <li><span class="step-num">1</span><span><strong>Tocca la pizza</strong> per infornarla e far salire il cursore.</span></li>
+          <li><span class="step-num">2</span><span><strong>Fermalo nella zona verde</strong> (o oro/rossa) per sfornare al punto giusto.</span></li>
+          <li><span class="step-num">3</span><span>Quando richiesto, <strong>gira la pizza a 180°</strong> sul settore blu.</span></li>
+        </ol>
+        <button class="cta-btn is-green" id="intro-start-btn" type="button">Inizia a giocare</button>
+      </div>
     </section>
 
     <!-- Album 40 Pizze Drawer -->
@@ -508,6 +521,6 @@
   </div>
 
   <script src="../componi/recipe-previews.js"></script>
-  <script src="forno-timing.js?v=20261228"></script>
+  <script src="forno-timing.js?v=20261228-v11"></script>
 </body>
 </html>
