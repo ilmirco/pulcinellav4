@@ -22,7 +22,7 @@
     nodes('data-body').forEach(node=>node.textContent=text.body[Number(node.dataset.body)]);
     document.querySelector('#privacy-authority').textContent=text.authority;
     document.querySelector('#google-policy').href='https://policies.google.com/privacy?hl='+lang;
-    document.querySelector('#updated-date').textContent=new Intl.DateTimeFormat(locales[lang],{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(new Date('2026-10-25T12:00:00Z'));
+    document.querySelector('#updated-date').textContent=new Intl.DateTimeFormat(locales[lang],{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(new Date('2026-12-30T12:00:00Z'));
     nodes('data-home-link').forEach(node=>node.href='./?lang='+lang);
     select.value=lang;select.setAttribute('aria-label',text.language);
     document.querySelector('#home-language-flag').dataset.language=lang;

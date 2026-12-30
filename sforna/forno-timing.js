@@ -130,8 +130,433 @@
   const ALBUM_KEY = 'pulcinella-forno430-album';
   const AUDIO_KEY = 'pulcinella-forno430-audio';
   const MUSIC_KEY = 'pulcinella-forno430-music';
+  const LB_ENDPOINT = 'https://dbsqtfloikeobedbdgfy.supabase.co/functions/v1/sforna-leaderboard';
+  const LB_PLAYER_KEY = 'pulcinella-sforna-player-id';
+  const LB_NICK_KEY = 'pulcinella-sforna-nickname';
   const safeGet = (k, fb = '') => { try { const v = localStorage.getItem(k); return v === null ? fb : v; } catch { return fb; } };
   const safeSet = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+
+  function generateUuid() {
+    if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+      return window.crypto.randomUUID();
+    }
+    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+      const r = (Math.random() * 16) | 0;
+      const v = c === 'x' ? r : (r & 0x3) | 0x8;
+      return v.toString(16);
+    });
+  }
+
+  function getOrCreatePlayerId() {
+    const existing = safeGet(LB_PLAYER_KEY, '');
+    if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(existing)) {
+      return existing.toLowerCase();
+    }
+    const created = generateUuid().toLowerCase();
+    safeSet(LB_PLAYER_KEY, created);
+    return created;
+  }
+
+  let lbPlayerId = getOrCreatePlayerId();
+  let lbSavedNick = safeGet(LB_NICK_KEY, '').trim();
+  let lbRunToken = '';
+  let lbRunTokenPromise = null;
+  let lbCutoff = 0;
+  let lbTotalPlayers = 0;
+  let lbLastResult = null;
+  let lbRenameMode = false;
+  let lbOffline = false;
+  let lbBusy = false;
+  let lbSummaryGen = 0;
+  let lbMeLocked = false;
+  let lbModalOpen = false;
+  let lbPendingScore = 0;
+  let lbPendingLevel = 1;
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  async function lbFetch(path, options = {}, timeoutMs = 6500) {
+    const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+    const tid = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : 0;
+    try {
+      const res = await fetch(`${LB_ENDPOINT}${path}`, {
+        ...options,
+        signal: ctrl ? ctrl.signal : undefined,
+        headers: {
+          ...(options.body ? { 'Content-Type': 'application/json' } : {}),
+          ...(options.headers || {})
+        }
+      });
+      let data = null;
+      try { data = await res.json(); } catch {}
+      return { ok: res.ok, status: res.status, data };
+    } finally {
+      if (tid) clearTimeout(tid);
+    }
+  }
+
+  function startLeaderboardSession() {
+    lbRunToken = '';
+    if (mode !== 'endless') {
+      lbRunTokenPromise = null;
+      return;
+    }
+    const pid = lbPlayerId;
+    lbRunTokenPromise = lbFetch('?action=start', {
+      method: 'POST',
+      body: JSON.stringify({ player_id: pid, mode: 'endless' })
+    }, 6000).then((res) => {
+      if (res.ok && res.data?.run_token) {
+        lbRunToken = String(res.data.run_token);
+        lbOffline = false;
+        return lbRunToken;
+      }
+      return '';
+    }).catch(() => {
+      lbOffline = true;
+      return '';
+    });
+  }
+
+  function setLbSummaryError(msg) {
+    const errEl = $('#lb-error');
+    if (!errEl) return;
+    if (!msg) {
+      errEl.hidden = true;
+      errEl.textContent = '';
+    } else {
+      errEl.textContent = msg;
+      errEl.hidden = false;
+    }
+  }
+
+  function showLbSavedView(statusText, canRename) {
+    const box = $('#lb-summary-box');
+    const line = $('#lb-status-line');
+    const form = $('#lb-nick-form');
+    const renameBtn = $('#lb-rename-btn');
+    if (!box || !line || !form || !renameBtn) return;
+    lbRenameMode = false;
+    box.hidden = false;
+    line.className = 'lb-status-line is-ok';
+    line.textContent = statusText;
+    form.hidden = true;
+    setLbSummaryError('');
+    renameBtn.hidden = !canRename;
+  }
+
+  function showLbNickForm(statusText, prefill, isRename = false) {
+    const box = $('#lb-summary-box');
+    const line = $('#lb-status-line');
+    const form = $('#lb-nick-form');
+    const input = $('#lb-nick-input');
+    const btn = $('#lb-save-btn');
+    const renameBtn = $('#lb-rename-btn');
+    if (!box || !line || !form || !input || !btn || !renameBtn) return;
+    lbRenameMode = isRename;
+    box.hidden = false;
+    line.className = 'lb-status-line';
+    line.textContent = statusText;
+    form.hidden = false;
+    input.value = prefill || '';
+    btn.textContent = isRename ? 'Aggiorna' : 'Salva';
+    btn.disabled = false;
+    renameBtn.hidden = true;
+    setLbSummaryError('');
+  }
+
+  async function evaluateSummaryLeaderboard(runScore, runLevel) {
+    const box = $('#lb-summary-box');
+    const openBtn = $('#open-lb-btn');
+    if (!box || !openBtn) return;
+    const gen = ++lbSummaryGen;
+    lbLastResult = null;
+    lbPendingScore = runScore;
+    lbPendingLevel = runLevel;
+    box.hidden = true;
+    setLbSummaryError('');
+
+    if (mode !== 'endless') {
+      openBtn.hidden = true;
+      return;
+    }
+    openBtn.hidden = false;
+    if (runScore < 50) return;
+
+    if (!lbRunToken && lbRunTokenPromise) {
+      await lbRunTokenPromise;
+      if (gen !== lbSummaryGen || phase !== 'summary') return;
+    }
+
+    let topRes;
+    try {
+      topRes = await lbFetch(`?action=top&mode=endless&player_id=${encodeURIComponent(lbPlayerId)}`);
+    } catch {
+      lbOffline = true;
+      box.hidden = true;
+      return;
+    }
+    if (gen !== lbSummaryGen || phase !== 'summary') return;
+    if (!topRes.ok || !topRes.data) {
+      lbOffline = true;
+      box.hidden = true;
+      return;
+    }
+
+    lbOffline = false;
+    lbCutoff = Number(topRes.data.cutoff_score) || 0;
+    lbTotalPlayers = Number(topRes.data.total_players) || 0;
+    const me = topRes.data.me || null;
+    lbMeLocked = Boolean(me?.nickname_locked);
+
+    // Below Top 100 cutoff: NO nickname input, nothing saved!
+    if (lbTotalPlayers >= 100 && runScore <= lbCutoff) {
+      const needed = lbCutoff + 1;
+      const line = $('#lb-status-line');
+      const form = $('#lb-nick-form');
+      const renameBtn = $('#lb-rename-btn');
+      if (line && form && renameBtn) {
+        box.hidden = false;
+        form.hidden = true;
+        renameBtn.hidden = true;
+        line.className = 'lb-status-line is-warn';
+        line.textContent = `Per la Top 100 servono ${needed} pt (+${needed - runScore})`;
+      }
+      lbLastResult = { qualified: false, saved: false, cutoff_score: lbCutoff };
+      return;
+    }
+
+    // Returning player did not beat existing personal best
+    if (me && runScore <= Number(me.score)) {
+      lbLastResult = { qualified: true, saved: false, rank: me.rank, nickname: me.nickname, nickname_locked: lbMeLocked };
+      if (!lbMeLocked && me.nickname) {
+        lbSavedNick = me.nickname;
+        safeSet(LB_NICK_KEY, lbSavedNick);
+      }
+      showLbSavedView(`Record attuale: #${me.rank} · ${me.nickname}`, !lbMeLocked);
+      return;
+    }
+
+    // Returning player with saved nickname OR moderation-locked nickname: auto-update silently!
+    const canAutoSubmit = Boolean(lbRunToken && ((me && (me.nickname_locked || me.nickname)) || lbSavedNick));
+    if (canAutoSubmit) {
+      const payload = {
+        run_token: lbRunToken,
+        player_id: lbPlayerId,
+        mode: 'endless',
+        score: runScore,
+        level: runLevel
+      };
+      if (!lbMeLocked) {
+        payload.nickname = lbSavedNick || me?.nickname || '';
+      }
+      let subRes;
+      try {
+        subRes = await lbFetch('?action=submit', {
+          method: 'POST',
+          body: JSON.stringify(payload)
+        });
+      } catch {
+        lbOffline = true;
+        box.hidden = true;
+        return;
+      }
+      if (gen !== lbSummaryGen || phase !== 'summary') return;
+      if (subRes.ok && subRes.data) {
+        lbRunToken = '';
+        lbLastResult = subRes.data;
+        lbMeLocked = Boolean(subRes.data.nickname_locked);
+        if (subRes.data.nickname && !lbMeLocked) {
+          lbSavedNick = subRes.data.nickname;
+          safeSet(LB_NICK_KEY, lbSavedNick);
+        }
+        if (subRes.data.qualified === false) {
+          const needed = (Number(subRes.data.cutoff_score) || 0) + 1;
+          const line = $('#lb-status-line');
+          if (line) {
+            box.hidden = false;
+            $('#lb-nick-form').hidden = true;
+            $('#lb-rename-btn').hidden = true;
+            line.className = 'lb-status-line is-warn';
+            line.textContent = `Per la Top 100 servono ${needed} pt (+${needed - runScore})`;
+          }
+          return;
+        }
+        const label = subRes.data.saved
+          ? `In Top 100! #${subRes.data.rank} · ${subRes.data.nickname}`
+          : `Record attuale: #${subRes.data.rank} · ${subRes.data.nickname}`;
+        showLbSavedView(label, !lbMeLocked);
+        return;
+      }
+      if (subRes.status === 422) {
+        showLbNickForm('Scegli un nickname per la Top 100', lbSavedNick, false);
+        setLbSummaryError(subRes.data?.message || 'Scegli un altro nickname.');
+        return;
+      }
+      // Token missing/expired or anti-cheat rejected silently
+      box.hidden = true;
+      return;
+    }
+
+    // First-time qualifier: show nickname input form!
+    if (!lbRunToken) {
+      box.hidden = true;
+      return;
+    }
+    showLbNickForm('Sei da Top 100! Entra in classifica', lbSavedNick, false);
+  }
+
+  async function handleLbFormSubmit(e) {
+    e.preventDefault();
+    if (lbBusy) return;
+    const input = $('#lb-nick-input');
+    const btn = $('#lb-save-btn');
+    if (!input || !btn) return;
+    const nick = input.value.trim().replace(/\s+/g, ' ');
+    if (nick.length < 3 || nick.length > 14) {
+      setLbSummaryError('Inserisci un nickname da 3 a 14 caratteri.');
+      input.focus();
+      return;
+    }
+
+    lbBusy = true;
+    btn.disabled = true;
+    setLbSummaryError('');
+
+    try {
+      if (lbRenameMode) {
+        const res = await lbFetch('?action=rename', {
+          method: 'POST',
+          body: JSON.stringify({ player_id: lbPlayerId, mode: 'endless', nickname: nick })
+        });
+        if (!res.ok) {
+          if (res.status === 403) {
+            lbMeLocked = true;
+            showLbSavedView('Nickname bloccato dalla moderazione', false);
+            return;
+          }
+          setLbSummaryError(res.data?.message || 'Impossibile aggiornare il nickname.');
+          return;
+        }
+        lbSavedNick = res.data.nickname;
+        safeSet(LB_NICK_KEY, lbSavedNick);
+        const rankTxt = lbLastResult?.rank ? `#${lbLastResult.rank} · ` : '';
+        showLbSavedView(`Nome aggiornato: ${rankTxt}${lbSavedNick}`, true);
+        return;
+      }
+
+      if (!lbRunToken && lbRunTokenPromise) {
+        await lbRunTokenPromise;
+      }
+      if (!lbRunToken) {
+        setLbSummaryError('Sessione non disponibile. Riprova in una nuova partita.');
+        return;
+      }
+
+      const res = await lbFetch('?action=submit', {
+        method: 'POST',
+        body: JSON.stringify({
+          run_token: lbRunToken,
+          player_id: lbPlayerId,
+          mode: 'endless',
+          score: lbPendingScore,
+          level: lbPendingLevel,
+          nickname: nick
+        })
+      });
+
+      if (res.status === 422) {
+        setLbSummaryError(res.data?.message || 'Scegli un altro nickname.');
+        input.focus();
+        return;
+      }
+      if (!res.ok || !res.data) {
+        setLbSummaryError(res.data?.message || 'Errore durante il salvataggio. Riprova.');
+        return;
+      }
+
+      lbRunToken = '';
+      lbLastResult = res.data;
+      lbMeLocked = Boolean(res.data.nickname_locked);
+      if (res.data.qualified === false) {
+        const needed = (Number(res.data.cutoff_score) || 0) + 1;
+        const line = $('#lb-status-line');
+        if (line) {
+          line.className = 'lb-status-line is-warn';
+          line.textContent = `Per la Top 100 servono ${needed} pt`;
+        }
+        $('#lb-nick-form').hidden = true;
+        return;
+      }
+      if (res.data.nickname && !lbMeLocked) {
+        lbSavedNick = res.data.nickname;
+        safeSet(LB_NICK_KEY, lbSavedNick);
+      }
+      showLbSavedView(`Salvato! #${res.data.rank} in Top 100 · ${res.data.nickname}`, !lbMeLocked);
+    } catch {
+      setLbSummaryError('Connessione assente. Riprova tra poco.');
+    } finally {
+      lbBusy = false;
+      btn.disabled = false;
+    }
+  }
+
+  async function openLeaderboard() {
+    const ov = $('#leaderboard-overlay');
+    const list = $('#lb-list');
+    const meBar = $('#lb-me-bar');
+    if (!ov || !list || !meBar) return;
+    lbModalOpen = true;
+    ov.hidden = false;
+    meBar.hidden = true;
+    list.innerHTML = '<div class="lb-empty">Caricamento classifica…</div>';
+
+    try {
+      const res = await lbFetch(`?action=top&mode=endless&player_id=${encodeURIComponent(lbPlayerId)}`);
+      if (!res.ok || !res.data) throw new Error('bad_response');
+      lbOffline = false;
+      const entries = Array.isArray(res.data.entries) ? res.data.entries : [];
+      lbCutoff = Number(res.data.cutoff_score) || 0;
+      lbTotalPlayers = Number(res.data.total_players) || entries.length;
+      const me = res.data.me || null;
+      lbMeLocked = Boolean(me?.nickname_locked);
+
+      if (!entries.length) {
+        list.innerHTML = '<div class="lb-empty">Nessun punteggio ancora.<br>Sforna la prima pizza in classifica!</div>';
+      } else {
+        list.innerHTML = entries.map((row) => {
+          const r = Number(row.rank);
+          const podCls = r === 1 ? ' is-podium-1' : r === 2 ? ' is-podium-2' : r === 3 ? ' is-podium-3' : '';
+          const meCls = row.is_me ? ' is-me' : '';
+          const badge = row.is_me ? '<span class="lb-you-badge">Tu</span>' : '';
+          return `<div class="lb-row${podCls}${meCls}" role="listitem"><span class="lb-pos">#${r}</span><span class="lb-nick"><span class="lb-nick-text">${escapeHtml(row.nickname)}</span>${badge}</span><span class="lb-score">${Number(row.score)} pt</span></div>`;
+        }).join('');
+      }
+
+      if (me && !me.in_top_100) {
+        meBar.hidden = false;
+        meBar.innerHTML = `<span class="lb-pos">#${Number(me.rank)}</span><span class="lb-nick"><span class="lb-nick-text">${escapeHtml(me.nickname)}</span><span class="lb-you-badge">Tu</span></span><span class="lb-score">${Number(me.score)} pt</span>`;
+      } else {
+        meBar.hidden = true;
+      }
+    } catch {
+      lbOffline = true;
+      list.innerHTML = '<div class="lb-empty">Classifica non disponibile offline.<br>Controlla la connessione e riprova.</div>';
+    }
+  }
+
+  function closeLeaderboard() {
+    const ov = $('#leaderboard-overlay');
+    if (ov) ov.hidden = true;
+    lbModalOpen = false;
+  }
 
   const loadAlbum = () => {
     try {
@@ -2067,11 +2492,34 @@
     $('#summary-overlay').hidden = false;
     if (summaryTier >= 1) launchConfetti(summaryTier);
     if (summaryTier >= 2) audio.fanfare(summaryTier);
+
+    const openLbBtn = $('#open-lb-btn');
+    const lbBox = $('#lb-summary-box');
+    if (mode === 'endless') {
+      if (openLbBtn) openLbBtn.hidden = false;
+      if (forcedTier === null) {
+        evaluateSummaryLeaderboard(score, bestLevel);
+      } else if (lbBox) {
+        lbBox.hidden = true;
+      }
+    } else {
+      if (openLbBtn) openLbBtn.hidden = true;
+      if (lbBox) lbBox.hidden = true;
+    }
   }
 
   function startRun(nextMode = mode) {
     mode = nextMode;
     dateKey = todayKey();
+    lbSummaryGen += 1;
+    lbLastResult = null;
+    lbRenameMode = false;
+    closeLeaderboard();
+    const lbBox = $('#lb-summary-box');
+    if (lbBox) lbBox.hidden = true;
+    setLbSummaryError('');
+    if (mode === 'endless') startLeaderboardSession();
+    else { lbRunToken = ''; lbRunTokenPromise = null; }
     score = 0;
     displayScore = 0;
     lastRank = RANKS[0].name;
@@ -2629,6 +3077,11 @@
   const introStartBtn = $('#intro-start-btn');
   if (introStartBtn) introStartBtn.addEventListener('click', dismissIntro);
   document.addEventListener('keydown', (e) => {
+    const tag = e.target && e.target.tagName ? e.target.tagName.toUpperCase() : '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || lbModalOpen) {
+      if (e.key === 'Escape' && lbModalOpen) closeLeaderboard();
+      return;
+    }
     if (e.code === 'Space' && !e.repeat) {
       e.preventDefault();
       if (introOpen) dismissIntro();
@@ -2659,7 +3112,10 @@
   }
 
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') closeModeMenu();
+    if (e.key === 'Escape') {
+      closeModeMenu();
+      if (lbModalOpen) closeLeaderboard();
+    }
   });
 
   function openAlbum() {
@@ -2706,6 +3162,21 @@
     updateHud();
   });
   $('#replay-btn').addEventListener('click', () => startRun(mode));
+  const openLbBtnEl = $('#open-lb-btn');
+  if (openLbBtnEl) openLbBtnEl.addEventListener('click', openLeaderboard);
+  const lbCloseBtnEl = $('#lb-close');
+  if (lbCloseBtnEl) lbCloseBtnEl.addEventListener('click', closeLeaderboard);
+  const lbOverlayEl = $('#leaderboard-overlay');
+  if (lbOverlayEl) lbOverlayEl.addEventListener('click', (e) => { if (e.target === lbOverlayEl) closeLeaderboard(); });
+  const lbNickFormEl = $('#lb-nick-form');
+  if (lbNickFormEl) lbNickFormEl.addEventListener('submit', handleLbFormSubmit);
+  const lbRenameBtnEl = $('#lb-rename-btn');
+  if (lbRenameBtnEl) lbRenameBtnEl.addEventListener('click', () => {
+    if (lbMeLocked) return;
+    showLbNickForm('Modifica il tuo nickname', lbSavedNick || lbLastResult?.nickname || '', true);
+    const inp = $('#lb-nick-input');
+    if (inp) inp.focus();
+  });
   $('#copy-btn').addEventListener('click', async () => {
     const lines = dailyLog.map((r) => `${r.lvl}. ${r.name}: ${r.label}`);
     const txt = [
@@ -2752,6 +3223,20 @@
     triggerTap: handleTap,
     openAlbum,
     closeAlbum,
+    openLeaderboard,
+    closeLeaderboard,
+    getLeaderboardState: () => ({
+      endpoint: LB_ENDPOINT,
+      playerId: lbPlayerId,
+      savedNickname: lbSavedNick,
+      hasRunToken: Boolean(lbRunToken),
+      cutoffScore: lbCutoff,
+      totalPlayers: lbTotalPlayers,
+      lastResult: lbLastResult,
+      nicknameLocked: lbMeLocked,
+      offline: lbOffline,
+      modalOpen: lbModalOpen
+    }),
     forceLevel(lvl, customSpec = null) {
       audio.stopAmbience();
       return prepareLevel(lvl, customSpec).then(() => {

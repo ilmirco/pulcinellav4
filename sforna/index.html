@@ -6,11 +6,11 @@
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#FAF9F6">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://dbsqtfloikeobedbdgfy.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
   <title>Sforna! · Pizzeria Pulcinella</title>
   <link rel="canonical" href="https://www.pulcinellapatu.it/sforna/">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="forno-timing.css?v=20261229-perf">
+  <link rel="stylesheet" href="forno-timing.css?v=20261230-lb">
 </head>
 <body>
   <div class="f430-shell" id="app">
@@ -519,18 +519,49 @@
           </div>
 
           <div class="sum-chips" id="sum-chips"></div>
+          <div class="lb-summary-box" id="lb-summary-box" hidden>
+            <div class="lb-status-line" id="lb-status-line"></div>
+            <form class="lb-nick-form" id="lb-nick-form" hidden novalidate>
+              <input class="lb-nick-input" id="lb-nick-input" type="text" minlength="3" maxlength="14" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" inputmode="text" placeholder="Il tuo nickname" aria-label="Nickname per la classifica Top 100">
+              <button class="lb-save-btn" id="lb-save-btn" type="submit">Salva</button>
+            </form>
+            <p class="lb-error" id="lb-error" role="alert" hidden></p>
+            <button class="lb-rename-btn" id="lb-rename-btn" type="button" hidden>Cambia nome</button>
+          </div>
           <ul class="sum-list" id="sum-list" hidden></ul>
           <div class="sum-actions">
             <button class="cta-btn is-green" id="replay-btn" type="button">Gioca ancora</button>
+            <button class="ghost-btn lb-open-btn" id="open-lb-btn" type="button">Vedi Top 100</button>
             <button class="ghost-btn" id="copy-btn" type="button" hidden>Copia sfida WhatsApp</button>
           </div>
         </div>
       </div>
       <canvas class="summary-confetti" id="summary-confetti" aria-hidden="true"></canvas>
     </section>
+
+    <!-- Classifica Top 100 All-Time (accessibile solo da schermata di fine partita) -->
+    <section class="summary-overlay lb-overlay" id="leaderboard-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="lb-title">
+      <div class="lb-card">
+        <div class="sum-tricolore lb-tricolore" aria-hidden="true"></div>
+        <div class="lb-head">
+          <div>
+            <span class="sum-kicker">SFORNA! · All-Time</span>
+            <h2 class="lb-title" id="lb-title">Top 100</h2>
+          </div>
+          <button class="album-close" id="lb-close" type="button" aria-label="Chiudi classifica">Chiudi</button>
+        </div>
+        <div class="lb-cols" aria-hidden="true">
+          <span>#</span>
+          <span>Nickname</span>
+          <span>Punteggio</span>
+        </div>
+        <div class="lb-body" id="lb-list" role="list"></div>
+        <div class="lb-me-bar" id="lb-me-bar" hidden></div>
+      </div>
+    </section>
   </div>
 
   <script src="../componi/recipe-previews.js"></script>
-  <script src="forno-timing.js?v=20261229-bonus"></script>
+  <script src="forno-timing.js?v=20261230-lb"></script>
 </body>
 </html>
