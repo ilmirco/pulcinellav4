@@ -1721,9 +1721,9 @@ body {
 }
 .lb-cols {
   display: grid;
-  grid-template-columns: 44px minmax(0, 1fr) 88px;
+  grid-template-columns: 38px minmax(0, 1fr) 42px 78px;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   padding: 0 10px 6px;
   font: 700 10px/1 var(--ui);
   letter-spacing: 0.06em;
@@ -1731,6 +1731,7 @@ body {
   color: #6b6359;
   border-bottom: 2px solid #e6dfd2;
 }
+.lb-cols span:nth-child(3) { text-align: center; }
 .lb-cols span:last-child { text-align: right; }
 
 .lb-body {
@@ -1745,9 +1746,9 @@ body {
 
 .lb-row {
   display: grid;
-  grid-template-columns: 44px minmax(0, 1fr) 88px;
+  grid-template-columns: 38px minmax(0, 1fr) 42px 78px;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   padding: 8px 10px;
   border-radius: 11px;
   border: 1.5px solid #e6dfd2;
@@ -1783,28 +1784,43 @@ body {
   padding: 2.5px 5.5px;
   border-radius: 999px;
 }
+.lb-lvl {
+  text-align: center;
+  font: 700 12px/1 var(--ui);
+  font-variant-numeric: tabular-nums;
+  color: #5c544a;
+  background: rgba(58, 51, 45, 0.08);
+  padding: 3.5px 0;
+  border-radius: 7px;
+}
 .lb-score {
   text-align: right;
   font: 700 13.5px/1 var(--ui);
   font-variant-numeric: tabular-nums;
   color: #2b241e;
+  white-space: nowrap;
 }
 
 .lb-row.is-podium-1 {
   background: linear-gradient(180deg, #fff6c9 0%, #ffe06b 100%);
   border-color: #b88208;
 }
-.lb-row.is-podium-1 .lb-pos { color: #7a4f00; }
+.lb-row.is-podium-1 .lb-pos,
+.lb-row.is-podium-1 .lb-lvl { color: #7a4f00; }
+.lb-row.is-podium-1 .lb-lvl { background: rgba(122, 79, 0, 0.12); }
 .lb-row.is-podium-2 {
   background: linear-gradient(180deg, #f8fafc 0%, #e6eaef 100%);
   border-color: #8f98a3;
 }
-.lb-row.is-podium-2 .lb-pos { color: #47505c; }
+.lb-row.is-podium-2 .lb-pos,
+.lb-row.is-podium-2 .lb-lvl { color: #47505c; }
 .lb-row.is-podium-3 {
   background: linear-gradient(180deg, #ffedd8 0%, #f1c79a 100%);
   border-color: #9f5f28;
 }
-.lb-row.is-podium-3 .lb-pos { color: #6e3d12; }
+.lb-row.is-podium-3 .lb-pos,
+.lb-row.is-podium-3 .lb-lvl { color: #6e3d12; }
+.lb-row.is-podium-3 .lb-lvl { background: rgba(110, 61, 18, 0.10); }
 
 .lb-row.is-me {
   border: 2px solid #1a6b2a;
@@ -1825,14 +1841,16 @@ body {
   background: #edf8f0;
   border: 2px solid #1a6b2a;
   display: grid;
-  grid-template-columns: 44px minmax(0, 1fr) 88px;
+  grid-template-columns: 38px minmax(0, 1fr) 42px 78px;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   font: 700 13px/1.15 var(--ui);
   color: #12461d;
 }
 .lb-me-bar[hidden] { display: none !important; }
-.lb-me-bar .lb-pos { color: #156d2a; }
+.lb-me-bar .lb-pos,
+.lb-me-bar .lb-lvl { color: #156d2a; }
+.lb-me-bar .lb-lvl { background: rgba(21, 109, 42, 0.12); }
 .lb-me-bar .lb-score { color: #12461d; }
 
 /* Compact small-phone height (360×740 zero vertical scroll, keeping official 64px header / 52px logo) */

@@ -536,13 +536,13 @@
           const podCls = r === 1 ? ' is-podium-1' : r === 2 ? ' is-podium-2' : r === 3 ? ' is-podium-3' : '';
           const meCls = row.is_me ? ' is-me' : '';
           const badge = row.is_me ? '<span class="lb-you-badge">Tu</span>' : '';
-          return `<div class="lb-row${podCls}${meCls}" role="listitem"><span class="lb-pos">#${r}</span><span class="lb-nick"><span class="lb-nick-text">${escapeHtml(row.nickname)}</span>${badge}</span><span class="lb-score">${Number(row.score)} pt</span></div>`;
+          return `<div class="lb-row${podCls}${meCls}" role="listitem"><span class="lb-pos">#${r}</span><span class="lb-nick"><span class="lb-nick-text">${escapeHtml(row.nickname)}</span>${badge}</span><span class="lb-lvl">${Number(row.level) || 1}</span><span class="lb-score">${Number(row.score)} pt</span></div>`;
         }).join('');
       }
 
       if (me && !me.in_top_100) {
         meBar.hidden = false;
-        meBar.innerHTML = `<span class="lb-pos">#${Number(me.rank)}</span><span class="lb-nick"><span class="lb-nick-text">${escapeHtml(me.nickname)}</span><span class="lb-you-badge">Tu</span></span><span class="lb-score">${Number(me.score)} pt</span>`;
+        meBar.innerHTML = `<span class="lb-pos">#${Number(me.rank)}</span><span class="lb-nick"><span class="lb-nick-text">${escapeHtml(me.nickname)}</span><span class="lb-you-badge">Tu</span></span><span class="lb-lvl">${Number(me.level) || 1}</span><span class="lb-score">${Number(me.score)} pt</span>`;
       } else {
         meBar.hidden = true;
       }
@@ -3194,7 +3194,8 @@
     if (confettiActive) sizeConfettiCanvas();
   });
 
-  window.Forno430Game = {
+  if (location.hostname === '127.0.0.1' || location.hostname === 'localhost') {
+    window.Forno430Game = {
     ready: true,
     version: 'v11',
     dismissIntro,
@@ -3332,6 +3333,7 @@
       };
     }
   };
+  }
 
   renderAlbum();
   startRun('endless');
